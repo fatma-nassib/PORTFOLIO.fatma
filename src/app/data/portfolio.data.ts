@@ -36,6 +36,18 @@ export type Experience = {
   readonly current?: boolean;
 };
 
+export type ProjectImage = {
+  /** Served from public/, without a leading slash so it works under the GitHub Pages base path. */
+  readonly src: string;
+  readonly alt: string;
+};
+
+/** One piece of a multi-part system, shown on the featured project card. */
+export type ProjectPart = {
+  readonly label: string;
+  readonly detail: string;
+};
+
 export type Project = {
   readonly title: string;
   readonly subtitle: string;
@@ -45,6 +57,9 @@ export type Project = {
   readonly url?: string;
   readonly linkLabel: string;
   readonly featured?: boolean;
+  /** Screenshots; the first one is the card cover. */
+  readonly images?: readonly ProjectImage[];
+  readonly parts?: readonly ProjectPart[];
 };
 
 export type Education = {
@@ -278,6 +293,12 @@ export const PROJECTS: readonly Project[] = [
     url: 'https://github.com/godblesskaaya/rishfy',
     linkLabel: 'View on GitHub',
     featured: true,
+    parts: [
+      { label: 'Mobile app', detail: 'Flutter' },
+      { label: 'Admin dashboard', detail: 'Next.js' },
+      { label: 'Backend', detail: 'Seven Node.js and Fastify services' },
+      { label: 'Data and messaging', detail: 'PostgreSQL with PostGIS, Redis, Kafka' },
+    ],
   },
   {
     title: 'Diverse Grow Platform',
@@ -288,6 +309,11 @@ export const PROJECTS: readonly Project[] = [
     category: 'web',
     url: 'https://diverse-grow-vfinal.vercel.app',
     linkLabel: 'View live site',
+    images: [
+      { src: 'images/projects/diverse-grow-hero.webp', alt: 'Diverse Grow home page: Transforming African Agriculture' },
+      { src: 'images/projects/diverse-grow-process.webp', alt: 'Diverse Grow farm-to-market process, from supplier to transport' },
+      { src: 'images/projects/diverse-grow-roles.webp', alt: 'Diverse Grow sign-up options for each role in the supply chain' },
+    ],
   },
   {
     title: 'Tracker Data Quality Analysis',
@@ -317,6 +343,7 @@ export const PROJECTS: readonly Project[] = [
     category: 'web',
     url: 'https://fatma-nassib.github.io/PORTFOLIO.fatma/',
     linkLabel: 'View live portfolio',
+    images: [{ src: 'images/projects/portfolio-hero.webp', alt: 'This portfolio home page in dark theme' }],
   },
 ];
 
