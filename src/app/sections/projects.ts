@@ -68,10 +68,12 @@ type ProjectFilter = ProjectCategory | 'all';
       >
         @for (project of visibleProjects(); track project.title) {
           @if (project.featured) {
-            <!-- Featured: full width, story on the left, how the system fits together on the right. -->
+            <!-- Featured: full width. With a screenshot, the system parts move under the story as a compact grid. -->
+            @let cover = project.images?.[0];
             <article
               appSpotlight
-              class="group relative grid gap-8 rounded-3xl border border-line-strong p-6 sm:p-8 md:col-span-2 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:p-10"
+              class="group relative grid gap-8 rounded-3xl border border-line-strong p-6 sm:p-8 md:col-span-2 lg:gap-12 lg:p-10"
+              [class]="cover ? 'lg:grid-cols-[1fr_1.2fr]' : 'lg:grid-cols-[1.15fr_1fr]'"
             >
               <div class="flex flex-col">
                 <span class="w-fit rounded-full bg-fg px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-canvas">
@@ -80,6 +82,17 @@ type ProjectFilter = ProjectCategory | 'all';
                 <h3 class="mt-5 font-display text-4xl leading-none text-fg sm:text-5xl">{{ project.title }}</h3>
                 <p class="mt-3 text-[11px] uppercase tracking-[0.14em] text-accent">{{ project.subtitle }}</p>
                 <p class="mt-5 max-w-prose text-base leading-relaxed text-muted">{{ project.description }}</p>
+
+                @if (cover && project.parts?.length) {
+                  <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line-soft pt-5" aria-label="How the system is built">
+                    @for (part of project.parts; track part.label) {
+                      <div>
+                        <dt class="text-[10px] uppercase tracking-[0.14em] text-muted-soft">{{ part.label }}</dt>
+                        <dd class="mt-1 font-display text-lg leading-snug text-fg">{{ part.detail }}</dd>
+                      </div>
+                    }
+                  </dl>
+                }
 
                 <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Tech stack">
                   @for (tech of project.stack; track tech) {
@@ -92,7 +105,22 @@ type ProjectFilter = ProjectCategory | 'all';
                 </div>
               </div>
 
-              @if (project.parts?.length) {
+              @if (cover) {
+                <button
+                  type="button"
+                  class="relative self-center overflow-hidden rounded-2xl border border-line-soft cursor-zoom-in"
+                  (click)="openLightbox(project, 0)"
+                  [attr.aria-label]="'Enlarge screenshot: ' + cover.alt"
+                >
+                  <img
+                    [src]="cover.src"
+                    [alt]="cover.alt"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[var(--ease-out-quart)] group-hover:scale-[1.02]"
+                  />
+                </button>
+              } @else if (project.parts?.length) {
                 <div class="rounded-2xl bg-surface p-6 sm:p-7" aria-label="How the system is built">
                   <p class="text-[10px] uppercase tracking-[0.18em] text-muted-soft">System overview</p>
                   <ol class="relative mt-6 space-y-6 before:absolute before:top-2 before:bottom-2 before:left-[5px] before:w-px before:bg-line-strong">
@@ -134,6 +162,7 @@ type ProjectFilter = ProjectCategory | 'all';
                       class="h-full w-full object-cover object-top transition-transform duration-700 ease-[var(--ease-out-quart)] group-hover:scale-[1.03]"
                     />
                   </button>
+
 
                   @if (project.images!.length > 1) {
                     <div class="absolute right-3 bottom-3 flex gap-1.5 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-sm">

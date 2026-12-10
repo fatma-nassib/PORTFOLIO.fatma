@@ -293,6 +293,12 @@ export const PROJECTS: readonly Project[] = [
     url: 'https://github.com/godblesskaaya/rishfy',
     linkLabel: 'View on GitHub',
     featured: true,
+    images: [
+      {
+        src: 'images/projects/rishfy-mockup.webp',
+        alt: 'Rishfy rider app: choosing a destination, picking a ride type, and a driver on the way',
+      },
+    ],
     parts: [
       { label: 'Mobile app', detail: 'Flutter' },
       { label: 'Admin dashboard', detail: 'Next.js' },
@@ -323,6 +329,12 @@ export const PROJECTS: readonly Project[] = [
     stack: ['Angular', 'DHIS2 REST API', 'TypeScript'],
     category: 'data',
     linkLabel: 'Enterprise internal tool',
+    images: [
+      {
+        src: 'images/projects/tracker-mockup.webp',
+        alt: 'DHIS2 dashboard for tracker data quality: issue counts, charts by facility and type, and a completeness trend',
+      },
+    ],
   },
   {
     title: 'UniSupport',
@@ -333,6 +345,12 @@ export const PROJECTS: readonly Project[] = [
     category: 'web',
     url: 'https://unisupport.rejoda.co.tz/',
     linkLabel: 'View live site',
+    images: [
+      {
+        src: 'images/projects/unisupport-mockup.webp',
+        alt: 'UniSupport chat answering a course registration question with source documents',
+      },
+    ],
   },
   {
     title: 'Personal Portfolio',
