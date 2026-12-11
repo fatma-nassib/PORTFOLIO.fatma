@@ -1244,3 +1244,75 @@ html.is-intro .unveil-up {
     animation: none;
   }
 }
+
+/* ==================================================================
+   Experience timeline: the rail fills and nodes light up on scroll;
+   node icons bounce on hover; the graduation cap gets tossed.
+   ================================================================== */
+.node {
+  transition:
+    background-color 500ms ease,
+    color 500ms ease,
+    border-color 500ms ease,
+    transform 500ms var(--ease-out-quart);
+}
+
+.job:hover .node {
+  transform: scale(1.12);
+  border-color: var(--color-accent);
+}
+
+.rail-fill {
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .job:hover .node-icon { animation: chip-hop 700ms var(--ease-out-quart); }
+  .edu:hover .cap-toss { animation: cap-toss 1100ms var(--ease-out-quart); }
+  .trophy { animation: twinkle 3s ease-in-out infinite; }
+  .stat-chip:hover .wiggle { animation: wiggle 500ms ease-in-out; }
+
+  @supports (animation-timeline: view()) {
+    .rail-fill {
+      animation: rail-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 30%;
+    }
+
+    .node {
+      animation: node-on linear both;
+      animation-timeline: view();
+      animation-range: entry 70% entry 100%;
+    }
+  }
+}
+
+/* Without scroll timelines, or with reduced motion: show the finished state. */
+@supports not (animation-timeline: view()) {
+  .rail-fill { transform: none; }
+  .node { background: var(--color-accent); color: var(--color-canvas); border-color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-fill { transform: none; }
+  .node { background: var(--color-accent); color: var(--color-canvas); border-color: var(--color-accent); }
+}
+
+@keyframes rail-fill {
+  to { transform: scaleY(1); }
+}
+
+@keyframes node-on {
+  to {
+    background: var(--color-accent);
+    color: var(--color-canvas);
+    border-color: var(--color-accent);
+  }
+}
+
+@keyframes cap-toss {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-14px) rotate(-200deg); }
+  65% { transform: translateY(-6px) rotate(-340deg); }
+  85% { transform: translateY(1px) rotate(-360deg); }
+}
