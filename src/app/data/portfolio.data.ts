@@ -358,6 +358,10 @@ export const INTERESTS: readonly string[] = [
   'Reading novels',
   'Skating',
   'Bike riding',
+  'Cooking',
+  'Swimming',
+  'Travelling',
+  'Music',
 ];
 
 export const EDUCATION: readonly Education[] = [
