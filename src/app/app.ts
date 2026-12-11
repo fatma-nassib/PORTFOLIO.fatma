@@ -248,26 +248,33 @@ import { Skills } from './sections/skills';
           </div>
         </div>
 
-        <!-- Sign-off word: letters rise in on arrival and ripple on hover. -->
-        <p class="sr-only">Asante sana: Swahili for thank you very much.</p>
-        <p
-          class="footer-name screamer select-none text-center text-[clamp(64px,13vw,220px)] leading-none text-fg/90"
-          aria-hidden="true"
-        >
-          @for (word of nameWords; track word.text; let w = $index) {
-            <span class="inline-block whitespace-nowrap" [class.accent-italic]="w === 1">
-              @for (ch of word.chars; track $index) {
-                <span class="footer-letter inline-block" [style.--i]="word.offset + $index">{{ ch }}</span>
-              }
-            </span>
-            @if (w < nameWords.length - 1) {
-              {{ ' ' }}
-            }
-          }
-        </p>
-        <p class="mono mt-4 text-center text-[11px] uppercase text-muted-soft" aria-hidden="true">
-          Swahili for “thank you very much”
-        </p>
+        <!-- Monogram seal: the arch draws itself, fills, then "fn" rises in. -->
+        <div class="footer-seal group/seal flex items-center gap-6 md:gap-10" role="img" aria-label="Fatma Nassib monogram">
+          <span class="seal-line h-px flex-1 origin-right bg-line-strong/40" aria-hidden="true"></span>
+          <svg viewBox="0 0 64 64" class="h-[clamp(120px,16vw,210px)] w-auto shrink-0 overflow-visible" aria-hidden="true">
+            <path class="seal-fill" d="M8 60V28a24 24 0 0 1 48 0v32z" fill="var(--color-panel)" />
+            <path
+              class="seal-outline"
+              d="M8 60V28a24 24 0 0 1 48 0v32z"
+              fill="none"
+              stroke="var(--color-accent)"
+              stroke-width="0.8"
+              pathLength="100"
+            />
+            <text
+              class="seal-text"
+              x="32"
+              y="51"
+              text-anchor="middle"
+              font-family="'Instrument Serif', Georgia, serif"
+              font-style="italic"
+              font-size="34"
+              fill="var(--color-panel-fg)"
+            >fn</text>
+            <circle class="seal-dot" cx="32" cy="15" r="3" fill="var(--color-accent-soft)" />
+          </svg>
+          <span class="seal-line h-px flex-1 origin-left bg-line-strong/40" aria-hidden="true"></span>
+        </div>
 
         <div class="mono mt-10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase text-muted-soft">
           <span>© {{ year }} {{ name }}</span>
@@ -304,14 +311,6 @@ export class App implements OnInit, OnDestroy {
     { label: 'LinkedIn', href: PROFILE.linkedin, icon: 'linkedin' },
     { label: 'GitHub', href: PROFILE.github, icon: 'github' },
   ];
-  /** The footer sign-off split into letters, numbered across words for the ripple delay. */
-  protected readonly nameWords = 'Asante sana.'.split(' ').reduce(
-    (acc, text) => {
-      const offset = acc.reduce((n, w) => n + w.chars.length, 0);
-      return [...acc, { text, chars: [...text], offset }];
-    },
-    [] as { text: string; chars: string[]; offset: number }[],
-  );
   protected readonly images = IMAGES;
   protected readonly menuOpen = signal(false);
   protected readonly activeSection = signal('home');
