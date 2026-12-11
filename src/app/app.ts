@@ -97,14 +97,31 @@ import { Skills } from './sections/skills';
               <a
                 [attr.href]="'#' + item.id"
                 (click)="scrollTo(item.id, $event)"
-                class="rise-in flex items-baseline gap-4 border-b border-line-soft py-3 transition-colors hover:text-accent"
+                class="nav-row rise-in group flex items-center gap-4 border-b border-line-soft py-3 transition-colors hover:text-accent"
                 [style.--enter-delay]="$index * 45 + 'ms'"
+                [style.--motion]="look(item.id).motion"
                 [class.text-accent]="activeSection() === item.id"
               >
                 <span class="mono text-xs text-accent">{{ pad($index + 1) }}</span>
-                <span class="screamer text-[clamp(36px,9vw,56px)]">{{ item.label }}</span>
+                <span class="screamer flex-1 text-[clamp(36px,9vw,56px)]">{{ item.label }}</span>
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-accent/10 text-accent">
+                  <app-icon [name]="look(item.id).icon" sizeClass="nav-ic h-5 w-5" />
+                </span>
               </a>
             }
+            <div class="rise-in mt-6 flex items-center justify-between gap-3" [style.--enter-delay]="sectionLinks.length * 45 + 'ms'">
+              <p class="mono inline-flex items-center gap-2 text-[10px] uppercase text-muted-soft">
+                <span class="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                {{ darTime() }} in Dar
+              </p>
+              <div class="flex gap-2">
+                @for (s of socials; track s.label) {
+                  <a [href]="s.href" target="_blank" rel="noopener" class="grid h-10 w-10 place-items-center rounded-full border border-line transition-colors hover:border-fg" [attr.aria-label]="s.label">
+                    <app-icon [name]="s.icon" sizeClass="h-4 w-4" />
+                  </a>
+                }
+              </div>
+            </div>
           </nav>
         </div>
       }
@@ -129,8 +146,15 @@ import { Skills } from './sections/skills';
           <span class="block text-[14px] font-semibold">Abdallah</span>
         </span>
       </a>
+      <p class="mono mt-3 inline-flex items-center gap-2 text-[10px] uppercase text-muted-soft" [attr.aria-label]="'Local time in Dar es Salaam: ' + darTime()">
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/60"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+        </span>
+        {{ darTime() }} in Dar
+      </p>
 
-      <nav aria-label="Contents" class="mt-7 border-t border-line pt-5">
+      <nav aria-label="Contents" class="mt-5 border-t border-line pt-5">
         <p class="eyebrow mb-3 text-muted-soft">Contents</p>
         <ul class="relative flex flex-col">
           <!-- One marker that glides to the active row (rows are 36px tall). -->
@@ -147,13 +171,18 @@ import { Skills } from './sections/skills';
               <a
                 [attr.href]="'#' + item.id"
                 (click)="scrollTo(item.id, $event)"
-                class="group relative flex h-9 items-center gap-3 pl-4 text-[14px] transition-colors duration-300"
+                class="nav-row group relative flex h-9 items-center gap-3 pl-4 pr-2 text-[14px] transition-colors duration-300"
                 [class.text-fg]="activeSection() === item.id"
                 [class.text-muted]="activeSection() !== item.id"
                 [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+                [style.--motion]="look(item.id).motion"
               >
-                <span class="mono text-[10px] text-accent">{{ pad($index + 1) }}</span>
-                <span class="transition-transform duration-300 group-hover:translate-x-1 group-hover:text-fg">{{ item.label }}</span>
+                <app-icon
+                  [name]="look(item.id).icon"
+                  [sizeClass]="'nav-ic h-4 w-4 shrink-0 transition-colors duration-300 ' + (activeSection() === item.id ? 'text-accent' : 'text-muted-soft group-hover:text-accent')"
+                />
+                <span class="flex-1 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-fg">{{ item.label }}</span>
+                <span class="mono text-[10px] text-muted-soft opacity-0 transition-opacity duration-300 group-hover:opacity-100" [class.opacity-100]="activeSection() === item.id">{{ pad($index + 1) }}</span>
               </a>
             </li>
           }
@@ -162,12 +191,21 @@ import { Skills } from './sections/skills';
 
       <div class="mt-auto flex flex-col gap-4 pt-6">
         <div>
-          <div class="mono mb-2 flex justify-between text-[10px] uppercase text-muted-soft">
-            <span>Read</span>
-            <span>{{ percent() }}%</span>
+          <div class="mono mb-3 flex justify-between gap-2 text-[10px] uppercase text-muted-soft" aria-live="polite">
+            @for (m of [mood()]; track m) {
+              <span class="word-swap-in truncate">{{ m }}</span>
+            }
+            <span class="tabular-nums">{{ percent() }}%</span>
           </div>
-          <div class="h-px bg-line">
+          <div class="relative h-px bg-line" aria-hidden="true">
             <div class="h-px origin-left bg-accent" [style.transform]="'scaleX(' + progress() + ')'"></div>
+            <span
+              class="nav-bike absolute -top-[15px] text-accent-soft transition-[left] duration-300 ease-out"
+              [style.left]="'calc(' + percent() + '% - ' + (percent() * 0.16).toFixed(1) + 'px)'"
+              [class.is-moving]="riding()"
+            >
+              <app-icon name="bike" sizeClass="h-4 w-4" />
+            </span>
           </div>
         </div>
 
@@ -176,10 +214,10 @@ import { Skills } from './sections/skills';
           <a
             href="#contact"
             (click)="scrollTo('contact', $event)"
-            class="btn btn-paper flex-1 px-3 py-2.5 text-[13px]"
+            class="btn btn-paper group/talk flex-1 px-3 py-2.5 text-[13px]"
           >
             Let’s talk
-            <app-icon name="arrow-up-right" sizeClass="h-3.5 w-3.5" />
+            <app-icon name="arrow-up-right" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover/talk:-translate-y-0.5 group-hover/talk:translate-x-0.5" />
           </a>
         </div>
       </div>
@@ -329,6 +367,43 @@ export class App implements OnInit, OnDestroy {
   /** Home is reached through the monogram, so the bar lists the sections only. */
   protected readonly sectionLinks = NAV_ITEMS.filter((item) => item.id !== 'home');
 
+  /** Icon and hover motion for each section in the contents list. */
+  private readonly looks: Record<string, { icon: IconName; motion: string }> = {
+    about: { icon: 'hand', motion: 'chip-wave 900ms ease-in-out' },
+    skills: { icon: 'wrench', motion: 'chip-twist 700ms ease-in-out' },
+    experience: { icon: 'briefcase', motion: 'chip-hop 700ms var(--ease-out-quart)' },
+    projects: { icon: 'layers', motion: 'tile-stack 800ms ease-in-out' },
+    certifications: { icon: 'award', motion: 'tile-pulse 900ms ease-in-out' },
+    interests: { icon: 'bike', motion: 'chip-hop 700ms var(--ease-out-quart)' },
+    contact: { icon: 'envelope', motion: 'wiggle 500ms ease-in-out' },
+  };
+
+  protected look(id: string): { icon: IconName; motion: string } {
+    return this.looks[id] ?? { icon: 'circle-dot', motion: 'none' };
+  }
+
+  /** Reading progress, in words. */
+  protected readonly mood = computed(() => {
+    const p = this.percent();
+    if (p < 3) return 'Just arrived';
+    if (p < 35) return 'Getting to know me';
+    if (p < 65) return 'Halfway there';
+    if (p < 97) return 'Nearly there';
+    return 'You made it!';
+  });
+
+  /** True for a moment after each scroll, so the bike pedals. */
+  protected readonly riding = signal(false);
+  private rideTimer?: ReturnType<typeof setTimeout>;
+
+  private readonly darClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Dar_es_Salaam',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  protected readonly darTime = signal(this.darClock.format(new Date()));
+  private clockTimer?: ReturnType<typeof setInterval>;
+
   protected pad(n: number): string {
     return n < 10 ? '0' + n : String(n);
   }
@@ -371,8 +446,12 @@ export class App implements OnInit, OnDestroy {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         this.progress.set(max > 0 ? Math.min(1, window.scrollY / max) : 0);
         this.updateActiveSection();
+        this.riding.set(true);
+        clearTimeout(this.rideTimer);
+        this.rideTimer = setTimeout(() => this.riding.set(false), 250);
       });
     };
+    this.clockTimer = setInterval(() => this.darTime.set(this.darClock.format(new Date())), 30_000);
     window.addEventListener('scroll', this.scrollHandler, { passive: true });
     this.updateActiveSection();
   }
@@ -385,6 +464,8 @@ export class App implements OnInit, OnDestroy {
       cancelAnimationFrame(this.scrollFrame);
     }
     clearTimeout(this.toastTimer);
+    clearTimeout(this.rideTimer);
+    clearInterval(this.clockTimer);
   }
 
   protected scrollTo(id: string, event: Event): void {
