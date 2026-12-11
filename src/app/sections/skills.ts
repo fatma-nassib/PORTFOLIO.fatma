@@ -60,7 +60,7 @@ function usedIn(skill: string): string[] {
   imports: [SectionHeading, Stagger, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="panel-ink">
+    <div class="panel-ink overflow-x-clip">
     <section id="skills" class="page-section">
       <app-section-heading
         text="Skills &"
@@ -106,6 +106,8 @@ function usedIn(skill: string): string[] {
                 <li
                   class="skill-tag tag relative inline-flex cursor-default items-center gap-2 bg-canvas/60 text-fg/85 outline-none transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-panel focus-visible:border-accent focus-visible:bg-accent focus-visible:text-panel"
                   [attr.tabindex]="places.length ? 0 : null"
+                  (mouseenter)="flip($event)"
+                  (focus)="flip($event)"
                   [attr.aria-label]="places.length ? skill.name + ', used in ' + places.join(', ') : skill.name"
                 >
                   {{ skill.name }}
@@ -143,6 +145,12 @@ export class Skills {
   protected readonly used: Record<string, string[]> = Object.fromEntries(
     SKILL_GROUPS.flatMap((group) => group.skills).map((skill) => [skill.name, usedIn(skill.name)]),
   );
+
+  /** Opens the pop-over leftwards when it would run off the right edge. */
+  protected flip(event: Event): void {
+    const tag = event.currentTarget as HTMLElement;
+    tag.classList.toggle('flip-pop', tag.getBoundingClientRect().left + 250 > window.innerWidth);
+  }
 
   protected look(group: SkillGroup): { icon: IconName; motion: string } {
     const title = group.title.toLowerCase();

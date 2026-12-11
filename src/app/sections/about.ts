@@ -31,7 +31,7 @@ function segment(text: string): Segment[] {
   imports: [SectionHeading, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="about" class="page-section">
+    <section id="about" class="page-section overflow-x-clip">
       <app-section-heading text="About" accent="me" index="01" />
 
       <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -79,15 +79,8 @@ function segment(text: string): Segment[] {
             }
           </p>
 
-          <p class="max-w-2xl text-body-lg leading-relaxed text-muted">
-            @for (part of parts; track $index) {
-              @if (part.href) {
-                <a [href]="part.href" (click)="jump.emit({ id: part.href.slice(1), event: $event })" class="marker text-fg">{{ part.text }}</a>
-              } @else {
-                {{ part.text }}
-              }
-            }
-          </p>
+          <!-- Kept on one line: whitespace between the pieces would show as stray spaces. -->
+          <p class="max-w-2xl text-body-lg leading-relaxed text-muted">@for (part of parts; track $index) {@if (part.href) {<a [href]="part.href" (click)="jump.emit({ id: part.href.slice(1), event: $event })" class="marker text-fg no-underline">{{ part.text }}</a>} @else {<span>{{ part.text }}</span>}}</p>
 
           <div class="flex flex-wrap items-center gap-3">
             <a href="#contact" (click)="jump.emit({ id: 'contact', event: $event })" class="btn btn-filled group/hi">
@@ -115,8 +108,8 @@ export class About {
   readonly jump = output<{ id: string; event: Event }>();
 
   protected readonly stickers: readonly { text: string; icon: IconName; place: string; delay: string }[] = [
-    { text: 'UDSM, Class of 2026', icon: 'graduation-cap', place: '-right-3 top-[12%] sm:-right-8', delay: '0s' },
-    { text: 'Dar es Salaam', icon: 'map-pin', place: '-left-3 top-[48%] sm:-left-8', delay: '-1.2s' },
-    { text: 'Flutter + Angular', icon: 'code', place: '-right-2 bottom-[10%] sm:-right-6', delay: '-2.4s' },
+    { text: 'UDSM, Class of 2026', icon: 'graduation-cap', place: 'right-2 top-[12%] sm:-right-8', delay: '0s' },
+    { text: 'Dar es Salaam', icon: 'map-pin', place: 'left-2 top-[48%] sm:-left-8', delay: '-1.2s' },
+    { text: 'Flutter + Angular', icon: 'code', place: 'right-2 bottom-[10%] sm:-right-6', delay: '-2.4s' },
   ];
 }

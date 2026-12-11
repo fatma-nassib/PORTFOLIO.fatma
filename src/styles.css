@@ -1432,3 +1432,14 @@ html.is-intro .unveil-up {
   from { background-size: 0% 38%; }
   to { background-size: 100% 38%; }
 }
+
+.flip-pop .skill-pop {
+  left: auto;
+  right: 0;
+  transform-origin: bottom right;
+}
+
+.flip-pop .skill-pop::after {
+  left: auto;
+  right: 16px;
+}
