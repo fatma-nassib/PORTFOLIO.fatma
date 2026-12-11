@@ -65,7 +65,7 @@ import { Magnetic } from '../shared/magnetic.directive';
         <!-- What I build, bio, actions -->
         <div class="flex flex-col gap-6 lg:col-span-7">
           <p
-            class="rise-in min-h-[2.6em] max-w-xl text-[clamp(20px,1.9vw,26px)] font-medium leading-snug tracking-[-0.015em] text-fg"
+            class="rise-in min-h-[2.6em] max-w-xl lg:min-h-0 text-[clamp(20px,1.9vw,26px)] font-medium leading-snug tracking-[-0.015em] text-fg"
             style="--enter-delay: 480ms"
             [attr.aria-label]="'I build ' + phrases.join(', ') + '.'"
           >
