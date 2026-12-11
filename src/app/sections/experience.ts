@@ -82,10 +82,10 @@ function monthsCovered(periods: readonly string[]): number {
             <!-- Rail, node and the role itself. -->
             <div class="relative pb-12 pl-16 md:col-span-9 md:pt-8">
               @if (!last) {
-                <span class="absolute bottom-0 left-[19px] top-0 w-px bg-line" aria-hidden="true"></span>
-                <span class="rail-fill absolute bottom-0 left-[19px] top-0 w-px origin-top bg-accent" aria-hidden="true"></span>
+                <span class="absolute bottom-0 left-[19px] w-px bg-line-strong/25" [class]="first ? 'top-5 md:top-[3.25rem]' : 'top-0'" aria-hidden="true"></span>
+                <span class="rail-fill absolute bottom-0 left-[19px] w-[2px] -translate-x-[0.5px] origin-top bg-accent" [class]="first ? 'top-5 md:top-[3.25rem]' : 'top-0'" aria-hidden="true"></span>
               } @else {
-                <span class="absolute left-[19px] top-0 h-10 w-px bg-line md:h-[4.5rem]" aria-hidden="true"></span>
+                <span class="absolute left-[19px] top-0 h-5 w-px bg-line-strong/25 md:h-[3.25rem]" aria-hidden="true"></span>
               }
               <span
                 class="node absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border border-line bg-canvas text-accent md:top-8"
