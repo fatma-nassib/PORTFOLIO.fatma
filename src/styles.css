@@ -1316,3 +1316,23 @@ html.is-intro .unveil-up {
   65% { transform: translateY(-6px) rotate(-340deg); }
   85% { transform: translateY(1px) rotate(-360deg); }
 }
+
+/* Education honours: the medal swings; crowns and badges pop on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  .medal-swing {
+    transform-origin: 50% 0;
+    animation: medal-swing 3s ease-in-out infinite;
+  }
+
+  .award:hover .award-icon {
+    animation: sent-pop 500ms var(--ease-out-expo);
+  }
+}
+
+@keyframes medal-swing {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(5deg); }
+  80% { transform: rotate(0); }
+}

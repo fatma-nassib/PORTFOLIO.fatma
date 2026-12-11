@@ -97,15 +97,6 @@ function monthsCovered(periods: readonly string[]): number {
               <div class="job-card -mx-4 -mt-2 rounded-2xl px-4 pb-4 pt-2 transition-colors duration-500 group-hover:bg-surface">
                 <div class="flex flex-wrap items-center gap-3">
                   <h3 class="text-xl transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1 md:text-[22px]">{{ job.role }}</h3>
-                  @if (first) {
-                    <span class="mono inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[10px] uppercase text-canvas">
-                      <span class="relative flex h-1.5 w-1.5">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-canvas opacity-70"></span>
-                        <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-canvas"></span>
-                      </span>
-                      Latest
-                    </span>
-                  }
                 </div>
                 <p class="mt-1 text-[15px] font-medium text-accent">{{ job.company }}</p>
 
@@ -130,6 +121,11 @@ function monthsCovered(periods: readonly string[]): number {
             <app-icon name="graduation-cap" sizeClass="cap-toss h-5 w-5" />
           </span>
           <p class="eyebrow text-white/80">Education</p>
+          <span class="mono ml-auto inline-flex items-center gap-2 rounded-full border border-white/15 py-1 pl-2 pr-3 text-[10px] uppercase text-white/70">
+            <app-icon name="medal" sizeClass="medal-swing h-3.5 w-3.5 text-accent-soft" />
+            <span class="text-[13px] text-panel-fg" [appCountUp]="honours">{{ honours }}</span>
+            school honours
+          </span>
         </div>
         <ul appStagger [staggerGap]="110" class="grid gap-4 md:grid-cols-3">
           @for (entry of education; track entry.qualification) {
@@ -142,6 +138,33 @@ function monthsCovered(periods: readonly string[]): number {
               <p class="mt-2 text-sm text-white/65">{{ entry.institution }}</p>
               @if (entry.detail) {
                 <p class="mt-3 text-sm text-white/80">{{ entry.detail }}</p>
+              }
+
+              @if (entry.awards?.length) {
+                <ul class="mt-5 flex flex-col gap-2">
+                  @for (award of entry.awards; track award) {
+                    <li class="award group/award flex items-start gap-2.5 text-sm text-white/90">
+                      <span class="mt-px grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-panel">
+                        <app-icon [name]="award.startsWith('Best Student') ? 'crown' : 'badge-check'" sizeClass="award-icon h-3.5 w-3.5" />
+                      </span>
+                      <span class="pt-0.5">{{ award }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+
+              @if (entry.bestIn?.length) {
+                <div class="mt-5">
+                  <p class="mono mb-2 flex items-center gap-1.5 text-[10px] uppercase text-white/50">
+                    <app-icon name="medal" sizeClass="h-3 w-3 text-accent-soft" />
+                    Best student in
+                  </p>
+                  <ul appStagger [staggerGap]="60" class="flex flex-wrap gap-1.5">
+                    @for (subject of entry.bestIn; track subject) {
+                      <li class="rounded-full border border-accent-soft/40 bg-accent-soft/10 px-2.5 py-1 text-[12px] text-white/90 transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-accent-soft/25">{{ subject }}</li>
+                    }
+                  </ul>
+                </div>
               }
             </li>
           }
@@ -174,6 +197,11 @@ function monthsCovered(periods: readonly string[]): number {
 export class Experience {
   protected readonly experience = EXPERIENCE;
   protected readonly education = EDUCATION;
+  /** Subject prizes plus other awards across all schools. */
+  protected readonly honours = EDUCATION.reduce(
+    (sum, entry) => sum + (entry.bestIn?.length ?? 0) + (entry.awards?.length ?? 0),
+    0,
+  );
   protected readonly leadership = LEADERSHIP;
 
   protected readonly stats: readonly { label: string; value: number; icon: IconName }[] = [
@@ -203,6 +231,9 @@ export class Experience {
   }
 
   protected lengthOf(job: Job): string {
+    if (job.duration) {
+      return job.duration;
+    }
     const months = monthsIn(job.period);
     if (months >= 12 && months % 12 === 0) {
       return months === 12 ? '1 year' : `${months / 12} years`;

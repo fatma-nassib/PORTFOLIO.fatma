@@ -34,6 +34,8 @@ export type Experience = {
   readonly location: string;
   readonly highlights: readonly string[];
   readonly current?: boolean;
+  /** Shown instead of a length worked out from the period, e.g. for short roles. */
+  readonly duration?: string;
 };
 
 export type ProjectImage = {
@@ -69,6 +71,10 @@ export type Education = {
   readonly institution: string;
   readonly period: string;
   readonly detail?: string;
+  /** Subjects in which this was the top result. */
+  readonly bestIn?: readonly string[];
+  /** Other school honours. */
+  readonly awards?: readonly string[];
 };
 
 export type Certification = {
@@ -166,6 +172,7 @@ export const EXPERIENCE: readonly Experience[] = [
     role: 'ICT Mentor',
     company: 'Help to Help, TGEE IT Bootcamp',
     period: 'Mar 2026 - Apr 2026',
+    duration: '2 weeks',
     location: 'Dar es Salaam, Tanzania',
     highlights: [
       'Helped deliver ICT sessions on digital literacy, internet safety, and introductory programming.',
@@ -375,11 +382,16 @@ export const EDUCATION: readonly Education[] = [
     qualification: 'Advanced Certificate of Secondary Education (A-Level)',
     institution: 'RoNeCa Girls High School',
     period: '2023',
+    detail: 'Combination: PGM (Physics, Geography, Mathematics).',
+    bestIn: ['Geography'],
+    awards: ['Academic Prefect certificate'],
   },
   {
     qualification: 'Certificate of Secondary Education (O-Level)',
     institution: 'RoNeCa Girls Secondary School',
     period: '2020',
+    bestIn: ['Basic Mathematics', 'English', 'Geography', 'Civics', 'History', 'Chemistry'],
+    awards: ['Best Student of the Year, Form 4', 'Best Student of the Year, Form 3'],
   },
 ];
 

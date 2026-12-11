@@ -55,6 +55,9 @@ import {
   LucideKanban,
   LucideCalendar,
   LucideTrophy,
+  LucideMedal,
+  LucideCrown,
+  LucideBadgeCheck,
 } from '@lucide/angular';
 
 export type IconName =
@@ -114,7 +117,10 @@ export type IconName =
   | 'clock'
   | 'kanban'
   | 'calendar'
-  | 'trophy';
+  | 'trophy'
+  | 'medal'
+  | 'crown'
+  | 'badge-check';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -178,6 +184,9 @@ export type IconName =
     LucideKanban,
     LucideCalendar,
     LucideTrophy,
+    LucideMedal,
+    LucideCrown,
+    LucideBadgeCheck,
   ],
   template: `
     @switch (name()) {
@@ -363,6 +372,15 @@ export type IconName =
       }
       @case ('trophy') {
         <svg lucideTrophy [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('medal') {
+        <svg lucideMedal [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('crown') {
+        <svg lucideCrown [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('badge-check') {
+        <svg lucideBadgeCheck [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,
