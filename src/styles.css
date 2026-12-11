@@ -1091,3 +1091,63 @@ html.is-intro .unveil-up {
   60% { transform: scale(0.92) rotate(4deg); opacity: 1; }
   100% { transform: scale(1) rotate(0); }
 }
+
+/* ==================================================================
+   Projects: pill icon tricks, browser frames that tilt and light up.
+   ================================================================== */
+.browser .dot {
+  transition: background-color 400ms ease;
+}
+
+.group:hover .browser .dot:nth-child(1) { background: #e5684f; }
+.group:hover .browser .dot:nth-child(2) { background: #e8b04a; transition-delay: 60ms; }
+.group:hover .browser .dot:nth-child(3) { background: #5bb07a; transition-delay: 120ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .browser {
+    transition:
+      transform 700ms var(--ease-out-quart),
+      box-shadow 700ms var(--ease-out-quart);
+  }
+
+  .group:hover .browser {
+    transform: translateY(-6px);
+    box-shadow: 0 40px 70px -40px rgb(20 26 51 / 0.55);
+  }
+
+  .filter-pill:hover .pill-spin,
+  .filter-pill[aria-selected='true'] .pill-spin { animation: pill-spin 800ms var(--ease-out-quart); }
+  .filter-pill:hover .pill-wiggle,
+  .filter-pill[aria-selected='true'] .pill-wiggle { animation: wiggle 500ms ease-in-out; }
+  .filter-pill:hover .pill-stack,
+  .filter-pill[aria-selected='true'] .pill-stack { animation: tile-stack 700ms var(--ease-out-quart); }
+  .filter-pill:hover .pill-pulse,
+  .filter-pill[aria-selected='true'] .pill-pulse { animation: tile-pulse 900ms ease-in-out; }
+
+  .wiggle-once { animation: wiggle 600ms ease-in-out 2; }
+}
+
+@keyframes pill-spin { to { transform: rotate(360deg); } }
+
+/* Certificate hover preview: pops in tilted, settles straight. */
+.cert-preview {
+  transition: transform 180ms var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-preview-card {
+    animation: preview-in 380ms var(--ease-out-expo) both;
+  }
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(1.5deg);
+  }
+}

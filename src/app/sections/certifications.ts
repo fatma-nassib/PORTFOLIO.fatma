@@ -71,8 +71,20 @@ type Filter = 'all' | Area;
 
       @for (key of [filter() + showAll()]; track key) {
         <ol appStagger [staggerGap]="45" [staggerMax]="500" class="mt-4 border-b border-line">
-          @for (cert of visible(); track cert.name) {
-            <li class="rule-draw">
+          @for (cert of visible(); track cert.name; let i = $index) {
+            @if (i === 0 || yearOf(visible()[i - 1]) !== yearOf(cert)) {
+              <li class="year-row flex items-end gap-4 pb-3 pt-10 first:pt-4" aria-hidden="true">
+                <span class="numeral text-[56px] md:text-[72px]">{{ yearOf(cert) }}</span>
+                <span class="mono mb-2 text-[11px] uppercase text-muted-soft">{{ countIn(yearOf(cert)) }} {{ countIn(yearOf(cert)) === 1 ? 'certificate' : 'certificates' }}</span>
+                <span class="mb-3 h-px flex-1 bg-line"></span>
+              </li>
+            }
+            <li
+              class="rule-draw"
+              (mouseenter)="showPreview(cert, $event)"
+              (mousemove)="movePreview($event)"
+              (mouseleave)="preview.set(null)"
+            >
               @if (cert.url) {
                 <a
                   [href]="assetUrl(cert.url)"
@@ -107,7 +119,19 @@ type Filter = 'all' | Area;
         ></span>
 
         <!-- Seal: dashed ring turns slowly; the badge stamps down on hover. -->
-        <span class="relative row-span-2 grid h-12 w-12 place-items-center md:col-span-1 md:row-span-1" aria-hidden="true">
+        @if (thumbOf(cert); as thumb) {
+          <img
+            [src]="thumb"
+            alt=""
+            loading="lazy"
+            class="row-span-2 h-14 w-20 rounded-md border border-line object-cover object-top shadow-sm md:hidden"
+          />
+        } @else {
+          <span class="row-span-2 grid h-14 w-20 place-items-center rounded-md border border-dashed border-line text-accent md:hidden" aria-hidden="true">
+            <app-icon [name]="iconOf(cert)" sizeClass="h-5 w-5" />
+          </span>
+        }
+        <span class="relative hidden h-12 w-12 place-items-center md:col-span-1 md:grid" aria-hidden="true">
           <svg viewBox="0 0 48 48" class="seal-ring absolute inset-0 h-full w-full text-accent/50">
             <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" />
           </svg>
@@ -142,6 +166,22 @@ type Filter = 'all' | Area;
           </button>
         </div>
       }
+      <!-- Floating preview of the certificate under the pointer (mouse only). -->
+      @if (preview(); as p) {
+        <div
+          class="cert-preview pointer-events-none fixed left-0 top-0 z-[60] hidden w-[300px] md:block"
+          [style.transform]="'translate3d(' + p.x + 'px,' + p.y + 'px,0)'"
+          aria-hidden="true"
+        >
+          <div class="cert-preview-card overflow-hidden rounded-xl border border-line bg-canvas p-2 shadow-[0_30px_60px_-25px_rgb(20_26_51/0.55)]">
+            <img [src]="p.src" alt="" class="w-full rounded-lg" />
+            <p class="mono flex items-center gap-1.5 px-1 pb-0.5 pt-2 text-[10px] uppercase text-muted-soft">
+              <app-icon name="file-text" sizeClass="h-3 w-3 text-accent" />
+              Click to open the full PDF
+            </p>
+          </div>
+        </div>
+      }
     </section>
   `,
 })
@@ -173,13 +213,58 @@ export class Certifications {
   ];
 
   protected readonly filter = signal<Filter>('all');
+
+  /** First-page previews, rendered from each PDF into images/certs. */
+  protected thumbOf(cert: Certification): string | null {
+    if (!cert.url) return null;
+    const slug = cert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `images/certs/${slug}.jpg`;
+  }
+
+  protected yearOf(cert: Certification): string {
+    return cert.issued.slice(-4);
+  }
+
+  protected countIn(year: string): number {
+    return this.visible().filter((cert) => this.yearOf(cert) === year).length;
+  }
+
+  protected readonly preview = signal<{ src: string; x: number; y: number } | null>(null);
+  private readonly finePointer =
+    typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  protected showPreview(cert: Certification, event: MouseEvent): void {
+    const src = this.thumbOf(cert);
+    if (!src || !this.finePointer) return;
+    this.preview.set({ src, ...this.place(event) });
+  }
+
+  protected movePreview(event: MouseEvent): void {
+    const current = this.preview();
+    if (current) this.preview.set({ src: current.src, ...this.place(event) });
+  }
+
+  /** Sit the card beside the pointer, flipped to stay inside the window. */
+  private place(event: MouseEvent): { x: number; y: number } {
+    const w = 300;
+    const h = 260;
+    const x = event.clientX + 28 + w > window.innerWidth ? event.clientX - w - 28 : event.clientX + 28;
+    const y = Math.min(Math.max(event.clientY - h / 2, 16), window.innerHeight - h - 16);
+    return { x, y };
+  }
   protected readonly showAll = signal(false);
 
-  /** Featured certificates first; the rest appear after "Show all". */
-  private readonly ordered = [
-    ...CERTIFICATIONS.filter((cert) => cert.featured),
-    ...CERTIFICATIONS.filter((cert) => !cert.featured),
-  ];
+  /** Newest first; before "Show all", only the featured ones. */
+  private readonly ordered = [...CERTIFICATIONS].sort((a, b) => this.when(b) - this.when(a));
+
+  /** Sortable value for "May 2025" or "2025" (year-only sorts to the end of its year). */
+  private when(cert: Certification): number {
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const [first, second] = cert.issued.split(' ');
+    const year = Number(second ?? first);
+    const month = second ? months.indexOf(first.toLowerCase()) : -1;
+    return year * 100 + month;
+  }
 
   protected readonly visible = computed(() => {
     const filter = this.filter();

@@ -36,6 +36,16 @@ import {
   LucideFileText,
   LucideChevronDown,
   LucideLayoutGrid,
+  LucideZoomIn,
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideGlobe,
+  LucideSmartphone,
+  LucideServer,
+  LucideChartColumn,
+  LucideStar,
+  LucideLock,
+  LucideSearchX,
 } from '@lucide/angular';
 
 export type IconName =
@@ -76,7 +86,17 @@ export type IconName =
   | 'database'
   | 'file-text'
   | 'chevron-down'
-  | 'layout-grid';
+  | 'layout-grid'
+  | 'zoom-in'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'globe'
+  | 'smartphone'
+  | 'server'
+  | 'chart-column'
+  | 'star'
+  | 'lock'
+  | 'search-x';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -121,6 +141,16 @@ export type IconName =
     LucideFileText,
     LucideChevronDown,
     LucideLayoutGrid,
+    LucideZoomIn,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideGlobe,
+    LucideSmartphone,
+    LucideServer,
+    LucideChartColumn,
+    LucideStar,
+    LucideLock,
+    LucideSearchX,
   ],
   template: `
     @switch (name()) {
@@ -249,6 +279,36 @@ export type IconName =
       }
       @case ('layout-grid') {
         <svg lucideLayoutGrid [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('zoom-in') {
+        <svg lucideZoomIn [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-left') {
+        <svg lucideChevronLeft [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-right') {
+        <svg lucideChevronRight [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('globe') {
+        <svg lucideGlobe [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('smartphone') {
+        <svg lucideSmartphone [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('server') {
+        <svg lucideServer [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chart-column') {
+        <svg lucideChartColumn [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('star') {
+        <svg lucideStar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('lock') {
+        <svg lucideLock [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('search-x') {
+        <svg lucideSearchX [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,

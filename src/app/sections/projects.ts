@@ -20,7 +20,7 @@ import {
 } from '../data/portfolio.data';
 import { NgTemplateOutlet } from '@angular/common';
 
-import { Icon } from '../shared/icon';
+import { Icon, type IconName } from '../shared/icon';
 import { SectionHeading } from '../shared/section-heading';
 import { Stagger } from '../shared/stagger.directive';
 
@@ -47,13 +47,14 @@ type ProjectFilter = ProjectCategory | 'all';
             role="tab"
             [attr.aria-selected]="activeFilter() === filter.value"
             (click)="activeFilter.set(filter.value)"
-            class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-[color,background-color,border-color,transform] duration-300 active:scale-[0.97]"
+            class="filter-pill group/pill inline-flex items-center gap-2 rounded-full border py-2 pl-3 pr-4 text-sm transition-[color,background-color,border-color,transform] duration-300 active:scale-[0.97]"
             [class]="
               activeFilter() === filter.value
                 ? 'border-fg bg-fg text-canvas'
                 : 'border-line text-muted hover:border-line-strong hover:text-fg'
             "
           >
+            <app-icon [name]="filterIcon[filter.value].icon" [sizeClass]="'pill-icon h-4 w-4 ' + filterIcon[filter.value].motion" />
             {{ filter.label }}
             <span class="mono text-[10px] opacity-55">{{ count(filter.value) }}</span>
           </button>
@@ -70,73 +71,23 @@ type ProjectFilter = ProjectCategory | 'all';
         class="flex flex-col gap-6"
       >
         @for (project of visibleProjects(); track project.title; let i = $index) {
-          @if (project.featured) {
-            <!-- Featured: a navy case-study panel. -->
-            @let cover = project.images?.[0];
-            <article class="panel-ink group relative overflow-hidden rounded-[32px] p-6 sm:p-10 lg:p-12">
-
-              <div class="relative grid gap-10 lg:grid-cols-12 lg:gap-14">
-                <div class="flex flex-col lg:col-span-5">
-                  <div class="flex items-center gap-3">
-                    <span class="mono rounded-full bg-accent px-3 py-1 text-[10px] uppercase text-white">Case study</span>
-                  </div>
-                  <h3 class="serif mt-6 text-[clamp(56px,7vw,96px)] leading-[0.9]">{{ project.title }}</h3>
-                  <p class="mono mt-4 text-[11px] uppercase text-accent-soft">{{ project.subtitle }}</p>
-                  <p class="mt-6 leading-relaxed text-white/75">{{ project.description }}</p>
-
-                  <p class="mono mt-6 text-[11px] uppercase leading-relaxed text-white/45">
-                    {{ project.stack.join(' / ') }}
-                  </p>
-
-                  <div class="mt-auto pt-8">
-                    <ng-container *ngTemplateOutlet="projectLink; context: { $implicit: project, dark: true }" />
-                  </div>
-                </div>
-
-                <div class="flex flex-col gap-6 lg:col-span-7">
-                  @if (cover) {
-                    <button
-                      type="button"
-                      class="sd-unveil group/img relative overflow-hidden rounded-2xl border border-white/10 cursor-zoom-in"
-                      (click)="openLightbox(project, 0)"
-                      [attr.aria-label]="'Enlarge screenshot: ' + cover.alt"
-                    >
-                      <img
-                        [src]="cover.src"
-                        [alt]="cover.alt"
-                        loading="lazy"
-                        decoding="async"
-                        class="aspect-[16/10] w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-quart)] group-hover/img:scale-[1.03]"
-                      />
-                      <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-[10px] uppercase text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover/img:opacity-100">
-                        Enlarge · {{ project.images!.length }} shots
-                      </span>
-                    </button>
-                  }
-
-                  @if (project.parts?.length) {
-                    <dl class="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2" aria-label="How the system is built">
-                      @for (part of project.parts; track part.label) {
-                        <div class="bg-panel p-5">
-                          <dt class="mono flex items-center gap-2 text-[10px] uppercase text-white/50">
-                            {{ part.label }}
-                            @if (part.mine) {
-                              <span class="rounded-full bg-accent px-1.5 py-px text-[9px] text-white">My part</span>
-                            }
-                          </dt>
-                          <dd class="mt-2 text-[15px] font-medium leading-snug text-white/90">{{ part.detail }}</dd>
-                        </div>
-                      }
-                    </dl>
-                  }
-                </div>
-              </div>
-            </article>
-          } @else {
             <!-- Editorial row; the image swaps sides on alternate rows. -->
             <article class="group grid items-center gap-8 border-t border-line pt-10 lg:grid-cols-12 lg:gap-14 lg:pt-14">
-              <div class="relative lg:col-span-7" [class.lg:order-2]="i % 2 === 0">
-                <div class="sd-unveil relative aspect-[16/10] overflow-hidden rounded-[24px] border border-line bg-surface">
+              <div class="relative min-w-0 lg:col-span-7" [class.lg:order-2]="i % 2 === 0">
+                <div class="browser sd-unveil overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_30px_60px_-40px_rgb(20_26_51/0.45)]">
+                  <!-- Browser chrome: traffic lights and the real address. -->
+                  <div class="flex items-center gap-3 border-b border-line bg-canvas/70 px-4 py-2.5" aria-hidden="true">
+                    <span class="flex gap-1.5">
+                      <span class="dot h-2.5 w-2.5 rounded-full bg-line-strong/30"></span>
+                      <span class="dot h-2.5 w-2.5 rounded-full bg-line-strong/30"></span>
+                      <span class="dot h-2.5 w-2.5 rounded-full bg-line-strong/30"></span>
+                    </span>
+                    <span class="mono flex min-w-0 flex-1 items-center gap-2 truncate rounded-full bg-surface px-3 py-1 text-[10px] text-muted-soft">
+                      <app-icon [name]="project.url ? 'lock' : 'server'" sizeClass="h-3 w-3 shrink-0" />
+                      <span class="truncate">{{ address(project) }}</span>
+                    </span>
+                  </div>
+                <div class="relative aspect-[16/10] overflow-hidden">
                   @if (project.images?.length) {
                     @let shot = project.images![shotIndex(project)];
                     <button
@@ -180,10 +131,14 @@ type ProjectFilter = ProjectCategory | 'all';
                     </div>
                   }
                 </div>
+                </div>
               </div>
 
-              <div class="flex flex-col lg:col-span-5" [class.lg:order-1]="i % 2 === 0">
-                <span class="mono text-xs text-accent">{{ pad(i + 1) }} / {{ pad(visibleProjects().length) }}</span>
+              <div class="flex min-w-0 flex-col lg:col-span-5" [class.lg:order-1]="i % 2 === 0">
+                <span class="flex flex-wrap items-center gap-3">
+                  <span class="mono text-xs text-accent">{{ pad(i + 1) }} / {{ pad(visibleProjects().length) }}</span>
+                  <ng-container *ngTemplateOutlet="status; context: { $implicit: project, dark: false }" />
+                </span>
                 <h3 class="serif mt-4 text-[clamp(38px,4vw,56px)] leading-[0.95] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1.5">
                   {{ project.title }}
                 </h3>
@@ -194,18 +149,69 @@ type ProjectFilter = ProjectCategory | 'all';
                     <li class="tag mono text-[11px] text-muted">{{ tech }}</li>
                   }
                 </ul>
+                @if (project.parts?.length) {
+                  <dl class="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2" aria-label="How the system is built">
+                    @for (part of project.parts; track part.label) {
+                      <div class="part-cell bg-canvas p-4 transition-colors duration-300 hover:bg-surface">
+                        <dt class="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] uppercase text-muted-soft">
+                          {{ part.label }}
+                          @if (part.mine) {
+                            <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-accent px-1.5 py-px text-[9px] text-canvas">
+                              <app-icon name="star" sizeClass="h-2.5 w-2.5" />
+                              My part
+                            </span>
+                          }
+                        </dt>
+                        <dd class="mt-1.5 text-sm font-medium leading-snug text-fg">{{ part.detail }}</dd>
+                      </div>
+                    }
+                  </dl>
+                }
                 <div class="mt-7">
                   <ng-container *ngTemplateOutlet="projectLink; context: { $implicit: project, dark: false }" />
                 </div>
               </div>
             </article>
-          }
         }
       </div>
 
       @if (visibleProjects().length === 0) {
-        <p class="py-10 text-center text-muted-soft">No projects in this category yet.</p>
+        <p class="flex flex-col items-center gap-3 py-10 text-center text-muted-soft">
+          <app-icon name="search-x" sizeClass="wiggle-once h-6 w-6 text-accent" />
+          Nothing here yet. Watch this space.
+        </p>
       }
+
+      <!-- Status pill: where the project lives, read from its link. -->
+      <ng-template #status let-project let-dark="dark">
+        @let kind = statusOf(project);
+        <span
+          class="mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] uppercase"
+          [class]="dark ? 'border-white/15 text-white/70' : 'border-line text-muted'"
+        >
+          @switch (kind) {
+            @case ('live') {
+              <span class="relative flex h-1.5 w-1.5">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70"></span>
+                <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              </span>
+              Live
+            }
+            @case ('here') {
+              <app-icon name="sparkles" sizeClass="twinkle h-3 w-3 text-accent" />
+              You’re looking at it
+            }
+            @case ('code') {
+              <app-icon name="github" sizeClass="h-3 w-3" />
+              Open source
+            }
+            @default {
+              <app-icon name="lock" sizeClass="h-3 w-3" />
+              Internal tool
+            }
+          }
+        </span>
+      </ng-template>
 
       <ng-template #projectLink let-project let-dark="dark">
         @if (project.url) {
@@ -247,9 +253,9 @@ type ProjectFilter = ProjectCategory | 'all';
               </span>
               <span class="flex shrink-0 items-center gap-2">
                 @if (view.total > 1) {
-                  <button type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#141a33]" (click)="stepLightbox(-1)" aria-label="Previous screenshot">←</button>
+                  <button type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#141a33]" (click)="stepLightbox(-1)" aria-label="Previous screenshot"><app-icon name="chevron-left" sizeClass="h-4 w-4" /></button>
                   <span class="mono px-2 text-xs tabular-nums">{{ pad(view.index + 1) }} / {{ pad(view.total) }}</span>
-                  <button type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#141a33]" (click)="stepLightbox(1)" aria-label="Next screenshot">→</button>
+                  <button type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#141a33]" (click)="stepLightbox(1)" aria-label="Next screenshot"><app-icon name="chevron-right" sizeClass="h-4 w-4" /></button>
                 }
                 <button type="button" class="ml-2 grid h-10 w-10 place-items-center rounded-full bg-white text-[#141a33] transition hover:bg-[#e48b5f]" (click)="closeLightbox()" aria-label="Close">
                   <app-icon name="close" sizeClass="h-4 w-4" />
@@ -287,6 +293,29 @@ export class Projects {
   }
 
   protected readonly filters = PROJECT_FILTERS;
+  protected readonly filterIcon: Record<ProjectFilter, { icon: IconName; motion: string }> = {
+    all: { icon: 'layout-grid', motion: 'pill-spin' },
+    web: { icon: 'globe', motion: 'pill-spin' },
+    mobile: { icon: 'smartphone', motion: 'pill-wiggle' },
+    data: { icon: 'chart-column', motion: 'pill-stack' },
+    systems: { icon: 'server', motion: 'pill-pulse' },
+  };
+
+  /** Where a project lives, from its link: live site, this site, source, or private. */
+  protected statusOf(project: Project): 'live' | 'here' | 'code' | 'internal' {
+    const url = project.url ?? '';
+    if (!url) return 'internal';
+    if (url.includes('PORTFOLIO.fatma')) return 'here';
+    if (url.includes('github.com')) return 'code';
+    return 'live';
+  }
+
+  /** The address shown in the browser frame. */
+  protected address(project: Project): string {
+    if (!project.url) return 'localhost:4200';
+    const { host, pathname } = new URL(project.url);
+    return (host + pathname).replace(/\/$/, '');
+  }
   protected readonly activeFilter = signal<ProjectFilter>('all');
 
   protected readonly visibleProjects = computed<readonly Project[]>(() => {

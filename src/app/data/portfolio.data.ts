@@ -42,7 +42,7 @@ export type ProjectImage = {
   readonly alt: string;
 };
 
-/** One piece of a multi-part system, shown on the featured project card. */
+/** One piece of a multi-part system, listed under the project. */
 export type ProjectPart = {
   readonly label: string;
   readonly detail: string;
