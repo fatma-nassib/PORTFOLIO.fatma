@@ -816,3 +816,79 @@ html.is-intro .unveil-up {
     animation: none !important;
   }
 }
+
+/* ==================================================================
+   Interest tile icons. SVG parts rotate around their own centre.
+   Some idle gently; everything livens up when the tile is hovered.
+   ================================================================== */
+.hobby svg g,
+.hobby svg path,
+.hobby svg circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Bike: wheels always turn, faster on hover. */
+  .ic-wheel { animation: ic-spin 4s linear infinite; }
+  .hobby:hover .ic-wheel { animation-duration: 0.7s; }
+
+  /* Cooking: steam always rises. */
+  .ic-steam { animation: ic-steam 2.4s ease-in-out infinite; }
+
+  /* Swimming: waves roll, the swimmer bobs. */
+  .ic-wave { animation: ic-wave 2.2s linear infinite; }
+  .ic-wave-slow { animation-duration: 3.4s; animation-direction: reverse; }
+  .ic-bob { animation: ic-bob 2.2s ease-in-out infinite; }
+
+  /* Next hobby: loading dots. */
+  .ic-dot { animation: ic-dot 1.2s ease-in-out infinite; }
+
+  /* Hover-only tricks. */
+  .ic-page { transform-origin: left center; }
+  .hobby:hover .ic-page { animation: ic-page 1.1s var(--ease-out-quart) infinite; }
+  .hobby:hover .ic-ollie { animation: ic-ollie 1s var(--ease-out-quart) infinite; }
+  .hobby:hover .ic-fly { animation: ic-fly 1.6s var(--ease-out-quart) infinite; }
+  .hobby:hover .ic-note { animation: ic-note 0.8s ease-in-out infinite alternate; }
+}
+
+@keyframes ic-spin { to { transform: rotate(360deg); } }
+
+@keyframes ic-steam {
+  0% { opacity: 0; transform: translateY(3px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes ic-wave { to { transform: translateX(-12px); } }
+
+@keyframes ic-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+@keyframes ic-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-4px); }
+}
+
+@keyframes ic-page {
+  0% { transform: scaleX(1); }
+  55%, 100% { transform: scaleX(-1) translateX(0); opacity: 0.2; }
+}
+
+@keyframes ic-ollie {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-9px) rotate(-14deg); }
+  55% { transform: translateY(-11px) rotate(8deg); }
+  80% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes ic-fly {
+  0% { transform: translate(0, 0); opacity: 1; }
+  45% { transform: translate(26px, -18px); opacity: 0; }
+  50% { transform: translate(-26px, 18px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes ic-note { to { transform: translateY(-5px) rotate(-6deg); } }
