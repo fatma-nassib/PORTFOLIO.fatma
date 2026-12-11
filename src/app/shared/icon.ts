@@ -30,6 +30,12 @@ import {
   LucideHeart,
   LucideSparkles,
   LucideArrowUp,
+  LucideShieldCheck,
+  LucideUsers,
+  LucideDatabase,
+  LucideFileText,
+  LucideChevronDown,
+  LucideLayoutGrid,
 } from '@lucide/angular';
 
 export type IconName =
@@ -64,7 +70,13 @@ export type IconName =
   | 'moon-star'
   | 'heart'
   | 'sparkles'
-  | 'arrow-up';
+  | 'arrow-up'
+  | 'shield-check'
+  | 'users'
+  | 'database'
+  | 'file-text'
+  | 'chevron-down'
+  | 'layout-grid';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -103,6 +115,12 @@ export type IconName =
     LucideHeart,
     LucideSparkles,
     LucideArrowUp,
+    LucideShieldCheck,
+    LucideUsers,
+    LucideDatabase,
+    LucideFileText,
+    LucideChevronDown,
+    LucideLayoutGrid,
   ],
   template: `
     @switch (name()) {
@@ -213,6 +231,24 @@ export type IconName =
       }
       @case ('arrow-up') {
         <svg lucideArrowUp [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('shield-check') {
+        <svg lucideShieldCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('users') {
+        <svg lucideUsers [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('database') {
+        <svg lucideDatabase [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('file-text') {
+        <svg lucideFileText [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-down') {
+        <svg lucideChevronDown [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('layout-grid') {
+        <svg lucideLayoutGrid [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,
