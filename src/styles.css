@@ -97,7 +97,6 @@
     @apply font-sans text-body text-fg;
     background: var(--color-canvas);
     line-height: 1.5;
-    transition: background-color 400ms ease, color 400ms ease;
   }
 
   /* Paper grain: a fixed noise layer, so flat colour reads as material. */
@@ -576,5 +575,56 @@
   .btn:active,
   .card-outline:hover {
     transform: none;
+  }
+}
+
+/* Theme switch: the new snapshot is revealed by a clip-path circle (see ThemeService). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Scrollbar in the palette. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--clay) 70%, transparent) transparent;
+}
+
+/* Intro curtain: shown once per session, holds the hero entrance until it lifts. */
+.intro-curtain {
+  animation: curtain-up 900ms var(--ease-out-expo) 1050ms both;
+}
+
+.intro-curtain .intro-mark {
+  animation: rise-in 700ms var(--ease-out-expo) 100ms both;
+}
+
+.intro-curtain .intro-bar {
+  transform-origin: left;
+  animation: intro-bar 900ms var(--ease-out-quart) 150ms both;
+}
+
+@keyframes curtain-up {
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes intro-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+html.is-intro .rise-in,
+html.is-intro .settle-in,
+html.is-intro .line-mask > span {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-curtain {
+    display: none;
   }
 }

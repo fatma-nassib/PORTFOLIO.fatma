@@ -9,7 +9,7 @@ import { SectionHeading } from '../shared/section-heading';
   imports: [SectionHeading],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="interests" class="py-[clamp(4.5rem,10vw,8rem)]">
+    <section id="interests" class="pt-[clamp(4.5rem,10vw,8rem)]">
       <div class="mx-auto max-w-7xl px-[clamp(20px,5vw,64px)]">
         <app-section-heading text="Beyond the" accent="screen" index="06" eyebrow="Interests" />
       </div>

@@ -28,19 +28,11 @@ import { Icon } from '../shared/icon';
             </div>
 
             <div class="md:col-span-9">
-              <div class="flex items-start justify-between gap-6">
-                <div>
-                  <h3 class="text-[clamp(26px,2.6vw,36px)] leading-[1.05] transition-colors duration-300 group-hover:text-accent">
+              <div>
+                  <h3 class="text-[clamp(26px,2.6vw,36px)] leading-[1.05] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1.5">
                     {{ job.role }}
                   </h3>
                   <p class="mt-2 text-[15px] font-semibold text-accent">{{ job.company }}</p>
-                </div>
-                <span
-                  class="hidden h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-muted transition-all duration-500 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-canvas md:grid"
-                  aria-hidden="true"
-                >
-                  <app-icon name="arrow-up-right" sizeClass="h-4 w-4" />
-                </span>
               </div>
 
               <ul class="mt-5 flex max-w-3xl flex-col gap-2 text-muted">

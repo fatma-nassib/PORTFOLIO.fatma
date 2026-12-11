@@ -1,59 +1,87 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 
 import { CERTIFICATIONS, type Certification } from '../data/portfolio.data';
 import { SectionHeading } from '../shared/section-heading';
-import { Spotlight } from '../shared/spotlight.directive';
 import { Stagger } from '../shared/stagger.directive';
 
 @Component({
   selector: 'app-certifications',
-  imports: [SectionHeading, Stagger, Spotlight],
+  imports: [SectionHeading, Stagger, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      id="certifications"
-      class="page-section scroll-mt-24"
-    >
-      <app-section-heading text="Certified &" accent="trained" index="05" eyebrow="Certificates" subtitle="Networking, security, data and health-information training, with the certificates to open." />
+    <section id="certifications" class="page-section">
+      <app-section-heading
+        text="Certified &"
+        accent="trained"
+        index="05"
+        eyebrow="Certificates"
+        subtitle="Networking, security, data and health-information training, with the certificates to open."
+      />
 
-      <div appStagger [staggerGap]="60" [staggerMax]="420" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <!-- Totals per area -->
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+        @for (area of areas; track area.key) {
+          <div class="flex flex-col-reverse bg-canvas p-5">
+            <dt class="mono mt-2 text-[11px] uppercase text-muted-soft">{{ area.label }}</dt>
+            <dd class="screamer text-5xl">{{ area.count }}</dd>
+          </div>
+        }
+      </dl>
+
+      <ol appStagger [staggerGap]="45" [staggerMax]="500" class="border-b border-line">
         @for (cert of visible(); track cert.name) {
-          <article appSpotlight class="card-outline group flex flex-col p-6">
-            <div class="flex items-center justify-between gap-4">
-              <span class="mono text-[11px] uppercase text-accent">{{ cert.issued }}</span>
-              <span class="mono text-[10px] uppercase text-muted-soft">{{ focusLabel[cert.focus] }}</span>
-            </div>
-            <h3 class="mt-5 text-[26px] leading-[1.1]">{{ cert.name }}</h3>
-            <p class="mt-2 text-sm text-muted">{{ cert.issuer }}</p>
-
+          <li class="border-t border-line">
             @if (cert.url) {
               <a
                 [href]="assetUrl(cert.url)"
                 target="_blank"
                 rel="noopener noreferrer"
                 (click)="certificateOpened.emit(cert)"
-                class="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-fg transition-colors hover:text-accent"
+                class="group relative isolate grid items-baseline gap-x-8 gap-y-1 py-6 md:grid-cols-12"
               >
-                View certificate <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: cert }" />
+                <span class="mono hidden items-center justify-end gap-2 text-[11px] uppercase text-fg transition-colors group-hover:text-accent md:col-span-2 md:flex">
+                  View
+                  <span aria-hidden="true" class="inline-block transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                </span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>
             } @else {
-              <p class="mt-auto pt-4 text-sm text-muted-soft">Certificate available on request.</p>
+              <div class="relative isolate grid items-baseline gap-x-8 gap-y-1 py-6 md:grid-cols-12">
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: cert }" />
+                <span class="mono hidden justify-end text-[11px] uppercase text-muted-soft md:col-span-2 md:flex">On request</span>
+              </div>
             }
-          </article>
+          </li>
         }
-      </div>
+      </ol>
+
+      <ng-template #row let-cert>
+        <span
+          class="pointer-events-none absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 rounded-xl bg-surface transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:scale-x-100"
+          aria-hidden="true"
+        ></span>
+        <span class="mono text-[11px] uppercase text-accent md:col-span-2">{{ cert.issued }}</span>
+        <span class="md:col-span-5">
+          <span class="block font-display text-[26px] leading-[1.1] text-fg transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1">
+            {{ cert.name }}
+          </span>
+          <span class="mt-1 block text-sm text-muted">{{ cert.issuer }}</span>
+        </span>
+        <span class="mono text-[11px] uppercase text-muted-soft md:col-span-3">{{ areaOf(cert) }}</span>
+      </ng-template>
 
       @if (hiddenCount() > 0 || showAll()) {
-        <div class="mt-8 flex justify-center">
+        <div class="flex justify-center">
           <button
             type="button"
-            class="rounded-full border border-line-strong px-5 py-2.5 text-sm text-fg transition-[background-color,color,transform] duration-200 hover:bg-fg hover:text-canvas active:scale-[0.97]"
+            class="btn btn-ghost"
             [attr.aria-expanded]="showAll()"
             (click)="toggle()"
           >
             {{ showAll() ? 'Show fewer' : 'Show all ' + certifications.length + ' certificates' }}
+            <span aria-hidden="true" class="transition-transform duration-300" [class.rotate-180]="showAll()">↓</span>
           </button>
         </div>
       }
@@ -68,8 +96,19 @@ export class Certifications {
     engineering: 'Engineering',
     data: 'Data',
     infrastructure: 'Networks & security',
-    product: 'Leadership',
+    product: 'Leadership & programmes',
   };
+  protected areaOf(cert: Certification): string {
+    return this.focusLabel[cert.focus];
+  }
+
+  protected readonly areas = (Object.keys(this.focusLabel) as Certification['focus'][])
+    .map((key) => ({
+      key,
+      label: this.focusLabel[key],
+      count: CERTIFICATIONS.filter((cert) => cert.focus === key).length,
+    }))
+    .sort((a, b) => b.count - a.count);
   protected readonly showAll = signal(false);
 
   /** Featured certificates first; the rest appear after "Show all". */

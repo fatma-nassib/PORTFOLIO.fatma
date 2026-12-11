@@ -24,8 +24,51 @@ export class ThemeService {
     effect(() => this.apply(this.theme()));
   }
 
-  toggle(): void {
-    this.theme.update((current) => (current === 'light' ? 'dark' : 'light'));
+  /**
+   * Flips the theme. Given the click point, the new theme spreads out from it
+   * in a circle (View Transitions API); without support, or with reduced
+   * motion, it simply switches.
+   */
+  toggle(origin?: { x: number; y: number }): void {
+    const next: Theme = this.theme() === 'light' ? 'dark' : 'light';
+    const view = this.document.defaultView;
+    const doc = this.document as Document & {
+      startViewTransition?: (update: () => void) => { ready: Promise<void> };
+    };
+    const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (!origin || !view || !doc.startViewTransition || reduced) {
+      this.theme.set(next);
+      return;
+    }
+
+    const transition = doc.startViewTransition(() => {
+      this.theme.set(next);
+      // Apply now: the transition snapshots the DOM as soon as this returns.
+      this.apply(next);
+    });
+
+    const radius = Math.hypot(
+      Math.max(origin.x, view.innerWidth - origin.x),
+      Math.max(origin.y, view.innerHeight - origin.y),
+    );
+    transition.ready
+      .then(() => {
+        this.document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${origin.x}px ${origin.y}px)`,
+              `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+            ],
+          },
+          {
+            duration: 750,
+            easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => undefined);
   }
 
   private initialTheme(): Theme {

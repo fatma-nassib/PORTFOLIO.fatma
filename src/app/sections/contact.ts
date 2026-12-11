@@ -39,7 +39,7 @@ type FormStatus = 'idle' | 'sending' | 'success' | 'error';
             </h2>
             <p class="max-w-md leading-relaxed text-white/70">
               Open to graduate roles in software development, cybersecurity and networking,
-              and to project enquiries. I usually reply within a day.
+              and to project enquiries.
             </p>
 
             <a
@@ -181,7 +181,8 @@ type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 export class Contact {
   private readonly fb = inject(FormBuilder);
 
-  protected readonly links = CONTACT_LINKS;
+  /** The address is shown large above, so the grid lists the other channels. */
+  protected readonly links = CONTACT_LINKS.filter((link) => link.label !== 'Email');
   protected readonly email = PROFILE.email;
   protected readonly submitted = signal(false);
   protected readonly status = signal<FormStatus>('idle');

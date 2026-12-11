@@ -33,7 +33,7 @@ const [LEAD, ...REST] = ABOUT_TEXT.split(/(?<=\.)\s+/);
 
         <div class="flex flex-col gap-8 lg:col-span-7 lg:pt-6">
           <p class="font-display text-[clamp(28px,3.4vw,44px)] leading-[1.1] text-fg">
-            <span class="accent-italic">“</span>{{ lead }}<span class="accent-italic">”</span>
+            {{ lead }}
           </p>
           <p class="max-w-2xl text-body-lg leading-relaxed text-muted">{{ rest }}</p>
 

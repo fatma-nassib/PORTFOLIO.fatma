@@ -47,6 +47,16 @@ import { Skills } from './sections/skills';
       Skip to content
     </a>
 
+    @if (intro()) {
+      <div class="intro-curtain fixed inset-0 z-[1000] grid place-items-center bg-panel text-panel-fg" aria-hidden="true">
+        <div class="intro-mark flex flex-col items-center gap-6">
+          <span class="arch grid h-24 w-20 place-items-center bg-panel-fg font-display text-5xl italic text-panel">fn</span>
+          <span class="font-display text-3xl">Fatma Nassib <span class="italic text-accent-soft">Abdallah</span></span>
+          <span class="intro-bar kanga w-56 text-accent-soft"></span>
+        </div>
+      </div>
+    }
+
     <header
       class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500"
       [class.border-b]="scrolledPast()"
@@ -115,6 +125,14 @@ import { Skills } from './sections/skills';
         </div>
       </div>
 
+      <!-- Reading progress -->
+      <span
+        class="absolute inset-x-0 bottom-0 h-px origin-left bg-accent transition-opacity duration-300"
+        [style.transform]="'scaleX(' + progress() + ')'"
+        [style.opacity]="scrolledPast() ? 1 : 0"
+        aria-hidden="true"
+      ></span>
+
       @if (menuOpen()) {
         <div id="site-menu" class="h-[calc(100svh-4.75rem)] overflow-y-auto border-t border-line-soft bg-canvas xl:hidden">
           <nav aria-label="Mobile" class="section-shell mx-auto flex max-w-7xl flex-col py-6">
@@ -162,7 +180,8 @@ import { Skills } from './sections/skills';
     <!-- Toast -->
     <div class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
       @if (toast()) {
-        <div class="rise-in rounded-full bg-fg px-5 py-2.5 text-body text-canvas" role="status">
+        <div class="rise-in flex items-center gap-3 rounded-full bg-panel py-2.5 pl-4 pr-5 text-sm text-panel-fg shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)]" role="status">
+          <span class="h-2 w-2 rounded-full bg-accent-soft" aria-hidden="true"></span>
           {{ toast() }}
         </div>
       }
@@ -177,6 +196,10 @@ export class App implements OnInit, OnDestroy {
   protected readonly activeSection = signal('home');
   protected readonly toast = signal('');
   protected readonly scrolledPast = signal(false);
+  /** 0 to 1 down the page; drives the hairline under the header. */
+  protected readonly progress = signal(0);
+  /** First visit in this tab gets the curtain; reduced motion never does. */
+  protected readonly intro = signal(this.shouldPlayIntro());
   protected readonly year = new Date().getFullYear();
   /** Home is reached through the monogram, so the bar lists the sections only. */
   protected readonly sectionLinks = NAV_ITEMS.filter((item) => item.id !== 'home');
@@ -189,7 +212,30 @@ export class App implements OnInit, OnDestroy {
   private scrollHandler?: () => void;
   private scrollFrame?: number;
 
+  private shouldPlayIntro(): boolean {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return false;
+      }
+      if (sessionStorage.getItem('fn-intro')) {
+        return false;
+      }
+      sessionStorage.setItem('fn-intro', '1');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   ngOnInit(): void {
+    if (this.intro()) {
+      const root = document.documentElement;
+      root.classList.add('is-intro');
+      // Release the hero entrance as the curtain starts to lift, then drop it.
+      setTimeout(() => root.classList.remove('is-intro'), 1150);
+      setTimeout(() => this.intro.set(false), 2100);
+    }
+
     this.scrollHandler = () => {
       if (this.scrollFrame !== undefined) {
         return;
@@ -197,6 +243,8 @@ export class App implements OnInit, OnDestroy {
       this.scrollFrame = requestAnimationFrame(() => {
         this.scrollFrame = undefined;
         this.scrolledPast.set(window.scrollY > 24);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        this.progress.set(max > 0 ? Math.min(1, window.scrollY / max) : 0);
         this.updateActiveSection();
       });
     };

@@ -11,7 +11,7 @@ import { ThemeService } from './theme.service';
   template: `
     <button
       type="button"
-      (click)="themes.toggle()"
+      (click)="onClick($event)"
       [attr.aria-label]="themes.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
       [attr.title]="themes.isDark() ? 'Light mode' : 'Dark mode'"
       [attr.aria-pressed]="themes.isDark()"
@@ -26,4 +26,11 @@ import { ThemeService } from './theme.service';
 })
 export class ThemeToggle {
   protected readonly themes = inject(ThemeService);
+
+  protected onClick(event: MouseEvent): void {
+    const button = event.currentTarget as HTMLElement;
+    const rect = button.getBoundingClientRect();
+    // Keyboard clicks report 0,0; start from the button centre instead.
+    this.themes.toggle({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }
 }

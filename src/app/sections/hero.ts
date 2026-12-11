@@ -26,12 +26,12 @@ import { Magnetic } from '../shared/magnetic.directive';
       ></div>
 
       <div
-        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-12 pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:pt-36"
+        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-10 pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8 lg:pt-28"
       >
         <!-- Status + name -->
         <div class="lg:col-span-7">
           <p
-            class="rise-in mb-8 inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-[13px] text-muted"
+            class="rise-in mb-6 inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-[13px] text-muted"
             style="--enter-delay: 80ms"
           >
             <span class="relative flex h-2 w-2" aria-hidden="true">
@@ -43,7 +43,7 @@ import { Magnetic } from '../shared/magnetic.directive';
 
           <h1
             id="hero-headline"
-            class="screamer [font-size:clamp(64px,9.6vw,152px)]"
+            class="screamer [font-size:clamp(60px,min(9.6vw,14.5svh),152px)]"
             [attr.aria-label]="profile.name"
           >
             <span class="line-mask" aria-hidden="true"><span style="--enter-delay: 150ms">Fatma</span></span>
@@ -82,7 +82,7 @@ import { Magnetic } from '../shared/magnetic.directive';
             <span class="screamer text-4xl italic text-accent">fn</span>
           </div>
 
-          <p class="mono mt-4 text-right text-[11px] uppercase text-muted-soft">
+          <p class="mono mt-4 hidden text-right text-[11px] uppercase text-muted-soft sm:block">
             B.Sc. Computer Science · UDSM ’26
           </p>
         </div>
