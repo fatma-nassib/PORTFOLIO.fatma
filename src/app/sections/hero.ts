@@ -107,7 +107,7 @@ const HAT_MS = 5000;
                   (click)="pick(i)"
                   [class]="
                     'hat relative inline-flex items-center gap-2 overflow-hidden rounded-full border px-4 py-2 text-sm font-medium transition-[background-color,border-color,color] duration-300 ' +
-                    (i === active() ? 'border-fg bg-fg text-paper' : 'border-line text-fg hover:border-fg')
+                    (i === active() ? 'border-fg bg-fg text-canvas' : 'border-line text-fg hover:border-fg')
                   "
                 >
                   <app-icon [name]="hat.icon" [sizeClass]="'h-4 w-4 ' + (i === active() ? hat.motion : '')" />
@@ -184,7 +184,7 @@ const HAT_MS = 5000;
             <!-- Floating icon bubbles. -->
             @for (b of bubbles; track b.icon) {
               <span
-                [class]="'float-y absolute grid h-11 w-11 place-items-center rounded-full border border-line bg-paper text-accent shadow-[0_10px_24px_-12px_rgba(20,26,51,0.35)] ' + b.place"
+                [class]="'float-y absolute grid h-11 w-11 place-items-center rounded-full border border-line bg-canvas text-accent shadow-[0_10px_24px_-12px_rgba(20,26,51,0.35)] ' + b.place"
                 [style.animation-delay]="b.delay"
                 aria-hidden="true"
               >
@@ -193,7 +193,7 @@ const HAT_MS = 5000;
             }
 
             <!-- Speech bubble: pops on arrival and on hover. -->
-            <p class="speech pointer-events-none absolute -top-4 left-0 z-10 rounded-2xl rounded-bl-sm bg-fg px-4 py-2.5 text-sm font-medium text-paper shadow-lg sm:-left-10" role="note">
+            <p class="speech pointer-events-none absolute -top-4 left-0 z-10 rounded-2xl rounded-bl-sm bg-fg px-4 py-2.5 text-sm font-medium text-canvas shadow-lg sm:-left-10" role="note">
               <span class="inline-flex items-center gap-2">
                 <app-icon name="sparkles" sizeClass="h-4 w-4 text-accent-soft" />
                 Thanks for stopping by!
@@ -208,13 +208,13 @@ const HAT_MS = 5000;
             <a
               [href]="'#' + card.id"
               (click)="jump.emit({ id: card.id, event: $event })"
-              class="tour-card group flex items-center gap-4 rounded-[22px] border border-line bg-surface/40 p-4 transition-[background-color,border-color,transform,color] duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-fg hover:bg-fg hover:text-paper"
+              class="tour-card group flex items-center gap-4 rounded-[22px] border border-line bg-surface/40 p-4 transition-[background-color,border-color,transform,color] duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-fg hover:bg-fg hover:text-canvas"
             >
               <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition-colors duration-500 group-hover:bg-accent-soft group-hover:text-fg">
                 <app-icon [name]="card.icon" [sizeClass]="'h-5 w-5 ' + card.motion" />
               </span>
               <span class="min-w-0 flex-1">
-                <span class="mono block text-[10px] uppercase text-muted-soft transition-colors duration-500 group-hover:text-paper/60">{{ card.kicker }}</span>
+                <span class="mono block text-[10px] uppercase text-muted-soft transition-colors duration-500 group-hover:text-canvas/60">{{ card.kicker }}</span>
                 <span class="block truncate font-semibold">{{ card.title }}</span>
               </span>
               <app-icon name="arrow-up-right" sizeClass="h-4 w-4 shrink-0 opacity-50 transition-[transform,opacity] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -263,15 +263,23 @@ export class Hero {
     if (!this.autoplay) {
       return;
     }
+    // Counts only unpaused time, so it stays in step with the progress bar.
     const timer = setInterval(() => {
-      if (!this.paused() && !document.hidden) {
+      if (this.paused() || document.hidden) {
+        return;
+      }
+      this.elapsed += 100;
+      if (this.elapsed >= HAT_MS) {
         this.pick((this.active() + 1) % HATS.length);
       }
-    }, HAT_MS);
+    }, 100);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
+  private elapsed = 0;
+
   protected pick(index: number): void {
+    this.elapsed = 0;
     this.active.set(index);
     this.tick.update((t) => t + 1);
   }
