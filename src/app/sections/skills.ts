@@ -12,6 +12,7 @@ const ALIASES: Record<string, readonly string[]> = {
   Networking: ['lan', 'network'],
   'IT Technician Support': ['hardware', 'workstations'],
   'REST APIs': ['rest api'],
+  Cybersecurity: ['security', 'cyber', 'red and blue teaming'],
 };
 
 /** Lower-case, and drop a plural "s" so "REST APIs" meets "REST API". */
