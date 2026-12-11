@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { EXPERIENCE, PROJECTS, SKILL_GROUPS, type SkillGroup } from '../data/portfolio.data';
+import { CERTIFICATIONS, EXPERIENCE, PROJECTS, SKILL_GROUPS, type SkillGroup } from '../data/portfolio.data';
 import { SectionHeading } from '../shared/section-heading';
 import { Stagger } from '../shared/stagger.directive';
 import { Icon, type IconName } from '../shared/icon';
@@ -25,17 +25,28 @@ function mentions(haystack: string, needle: string): boolean {
   return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(norm(haystack));
 }
 
-/** Projects and roles whose stack or description mention a skill. */
+/** Short names for organisations whose full names are long. */
+const SHORT: Record<string, string> = {
+  'District Health Information Software (DHIS2)': 'DHIS2',
+  'Tanzania Revenue Authority (TRA)': 'Tanzania Revenue Authority',
+};
+
+/** Projects, roles and certificates whose stack, description or title mention a skill. */
 function usedIn(skill: string): string[] {
   const terms = [skill, ...(ALIASES[skill] ?? [])];
   const hit = (text: string) => terms.some((term) => mentions(text, term));
   const projects = PROJECTS.filter((project) =>
     hit([...project.stack, ...(project.parts ?? []).map((part) => part.detail)].join(' | ')),
   ).map((project) => project.title);
-  const roles = EXPERIENCE.filter((job) => hit(job.highlights.join(' | '))).map((job) =>
-    job.company.replace(/\s*\(.*\)$/, '').split(',')[0],
+  const roles = EXPERIENCE.filter((job) => hit(job.highlights.join(' | '))).map(
+    (job) => SHORT[job.company] ?? job.company.split(',')[0],
   );
-  return [...new Set([...projects, ...roles])];
+  const certificates = CERTIFICATIONS.filter((cert) => hit(cert.name)).length;
+  const places = [...new Set([...projects, ...roles])];
+  if (certificates) {
+    places.push(certificates === 1 ? '1 certificate' : `${certificates} certificates`);
+  }
+  return places;
 }
 
 /**
@@ -58,7 +69,7 @@ function usedIn(skill: string): string[] {
         subtitle="The languages, frameworks and infrastructure I reach for, grouped by where they sit in a system."
       />
 
-      <p class="-mt-4 flex items-center gap-2 text-sm text-muted">
+      <p class="flex items-center gap-2 text-sm text-muted">
         <app-icon name="sparkles" sizeClass="twinkle h-4 w-4 text-accent" />
         Hover or tap a skill to see where I’ve used it.
       </p>
