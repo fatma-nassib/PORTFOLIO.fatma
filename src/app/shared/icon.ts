@@ -18,6 +18,47 @@ import {
   LucideSun,
   LucideSend,
   LucideX,
+  LucideHand,
+  LucideWrench,
+  LucideCopy,
+  LucideCheck,
+  LucideCoffee,
+  LucideCode,
+  LucideBike,
+  LucideBookOpen,
+  LucideMoonStar,
+  LucideHeart,
+  LucideSparkles,
+  LucideArrowUp,
+  LucideShieldCheck,
+  LucideUsers,
+  LucideDatabase,
+  LucideFileText,
+  LucideChevronDown,
+  LucideLayoutGrid,
+  LucideZoomIn,
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideGlobe,
+  LucideSmartphone,
+  LucideServer,
+  LucideChartColumn,
+  LucideStar,
+  LucideLock,
+  LucideSearchX,
+  LucideBug,
+  LucidePresentation,
+  LucideHeartPulse,
+  LucideNetwork,
+  LucideMapPin,
+  LucideClock,
+  LucideKanban,
+  LucideCalendar,
+  LucideTrophy,
+  LucideMedal,
+  LucideCrown,
+  LucideBadgeCheck,
+  LucideMonitor,
 } from '@lucide/angular';
 
 export type IconName =
@@ -40,7 +81,48 @@ export type IconName =
   | 'send'
   | 'close'
   | 'sun'
-  | 'moon';
+  | 'moon'
+  | 'hand'
+  | 'wrench'
+  | 'copy'
+  | 'check'
+  | 'coffee'
+  | 'code'
+  | 'bike'
+  | 'book-open'
+  | 'moon-star'
+  | 'heart'
+  | 'sparkles'
+  | 'arrow-up'
+  | 'shield-check'
+  | 'users'
+  | 'database'
+  | 'file-text'
+  | 'chevron-down'
+  | 'layout-grid'
+  | 'zoom-in'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'globe'
+  | 'smartphone'
+  | 'server'
+  | 'chart-column'
+  | 'star'
+  | 'lock'
+  | 'search-x'
+  | 'bug'
+  | 'presentation'
+  | 'heart-pulse'
+  | 'network'
+  | 'map-pin'
+  | 'clock'
+  | 'kanban'
+  | 'calendar'
+  | 'trophy'
+  | 'medal'
+  | 'crown'
+  | 'badge-check'
+  | 'monitor';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -67,6 +149,47 @@ export type IconName =
     LucideLayers,
     LucideLoaderCircle,
     LucideSend,
+    LucideHand,
+    LucideWrench,
+    LucideCopy,
+    LucideCheck,
+    LucideCoffee,
+    LucideCode,
+    LucideBike,
+    LucideBookOpen,
+    LucideMoonStar,
+    LucideHeart,
+    LucideSparkles,
+    LucideArrowUp,
+    LucideShieldCheck,
+    LucideUsers,
+    LucideDatabase,
+    LucideFileText,
+    LucideChevronDown,
+    LucideLayoutGrid,
+    LucideZoomIn,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideGlobe,
+    LucideSmartphone,
+    LucideServer,
+    LucideChartColumn,
+    LucideStar,
+    LucideLock,
+    LucideSearchX,
+    LucideBug,
+    LucidePresentation,
+    LucideHeartPulse,
+    LucideNetwork,
+    LucideMapPin,
+    LucideClock,
+    LucideKanban,
+    LucideCalendar,
+    LucideTrophy,
+    LucideMedal,
+    LucideCrown,
+    LucideBadgeCheck,
+    LucideMonitor,
   ],
   template: `
     @switch (name()) {
@@ -141,6 +264,129 @@ export type IconName =
       }
       @case ('moon') {
         <svg lucideMoon [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('hand') {
+        <svg lucideHand [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('wrench') {
+        <svg lucideWrench [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('copy') {
+        <svg lucideCopy [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('check') {
+        <svg lucideCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('coffee') {
+        <svg lucideCoffee [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('code') {
+        <svg lucideCode [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('bike') {
+        <svg lucideBike [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('book-open') {
+        <svg lucideBookOpen [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('moon-star') {
+        <svg lucideMoonStar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('heart') {
+        <svg lucideHeart [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('sparkles') {
+        <svg lucideSparkles [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('arrow-up') {
+        <svg lucideArrowUp [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('shield-check') {
+        <svg lucideShieldCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('users') {
+        <svg lucideUsers [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('database') {
+        <svg lucideDatabase [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('file-text') {
+        <svg lucideFileText [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-down') {
+        <svg lucideChevronDown [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('layout-grid') {
+        <svg lucideLayoutGrid [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('zoom-in') {
+        <svg lucideZoomIn [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-left') {
+        <svg lucideChevronLeft [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chevron-right') {
+        <svg lucideChevronRight [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('globe') {
+        <svg lucideGlobe [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('smartphone') {
+        <svg lucideSmartphone [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('server') {
+        <svg lucideServer [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('chart-column') {
+        <svg lucideChartColumn [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('star') {
+        <svg lucideStar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('lock') {
+        <svg lucideLock [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('search-x') {
+        <svg lucideSearchX [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('bug') {
+        <svg lucideBug [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('presentation') {
+        <svg lucidePresentation [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('heart-pulse') {
+        <svg lucideHeartPulse [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('network') {
+        <svg lucideNetwork [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('map-pin') {
+        <svg lucideMapPin [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('clock') {
+        <svg lucideClock [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('kanban') {
+        <svg lucideKanban [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('calendar') {
+        <svg lucideCalendar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('trophy') {
+        <svg lucideTrophy [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('medal') {
+        <svg lucideMedal [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('crown') {
+        <svg lucideCrown [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('badge-check') {
+        <svg lucideBadgeCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('monitor') {
+        <svg lucideMonitor [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,

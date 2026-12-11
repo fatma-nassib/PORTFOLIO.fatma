@@ -1,36 +1,42 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Section heading with an optional index, eyebrow, and subtitle.
+ * Editorial section heading: a large outlined numeral beside the label and a
+ * serif title whose last words (`accent`) are set in italic accent colour,
+ * with the subtitle beneath it as a standfirst.
+ * Colours come from tokens, so it works on cream and inside colour bands.
  */
 @Component({
   selector: 'app-section-heading',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-6 border-t border-line pt-5 md:gap-8">
-      <div class="flex items-baseline justify-between gap-6">
-        @if (index()) {
-          <p class="eyebrow text-muted/60">{{ index() }}</p>
-        }
-        @if (eyebrow()) {
-          <p class="eyebrow flex items-center gap-2.5 text-muted/60">
-            <span class="rule-accent" aria-hidden="true"></span>
-            {{ eyebrow() }}
-          </p>
+    <div class="flex items-start gap-5 border-t border-line pt-8 md:gap-8">
+      @if (index()) {
+        <span class="numeral shrink-0 text-[clamp(64px,8vw,120px)]" aria-hidden="true">{{ index() }}</span>
+      }
+      <div class="flex min-w-0 flex-col gap-4">
+        <span class="eyebrow text-muted">{{ eyebrow() || text() }}</span>
+        <h2 class="screamer size-heading">
+          <span class="title-mask"><span>
+            {{ text() }}
+            @if (accent()) {
+              <span class="accent-italic">{{ accent() }}</span>
+            }
+          </span></span>
+        </h2>
+        @if (subtitle()) {
+          <p class="mt-2 max-w-xl text-body-lg leading-relaxed text-muted">{{ subtitle() }}</p>
         }
       </div>
-
-      <h2 class="screamer size-heading max-w-[16ch]">{{ text() }}</h2>
-
-      @if (subtitle()) {
-        <p class="max-w-xl text-body-lg leading-snug text-muted/80">{{ subtitle() }}</p>
-      }
     </div>
   `,
 })
 export class SectionHeading {
   readonly text = input.required<string>();
+  /** Trailing words set in italic accent colour, e.g. text="Selected" accent="work". */
+  readonly accent = input<string>('');
   readonly subtitle = input<string>('');
+  /** Small mono label; defaults to the title. */
   readonly eyebrow = input<string>('');
   /** Two-digit section number, e.g. "01". */
   readonly index = input<string>('');

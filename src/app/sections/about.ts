@@ -1,42 +1,97 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 import { ABOUT_TEXT, IMAGES } from '../data/portfolio.data';
+import { Icon } from '../shared/icon';
 import { SectionHeading } from '../shared/section-heading';
-import { Stagger } from '../shared/stagger.directive';
+
+/** First sentence becomes the pull quote; the rest is body copy. */
+const [LEAD, ...REST] = ABOUT_TEXT.split(/(?<=\.)\s+/);
+
+/** Phrases in the body that get a highlighter stroke and link to their section. */
+const KEYWORDS: readonly { text: string; href: string }[] = [
+  { text: 'Rishfy', href: '#projects' },
+  { text: 'DHIS2', href: '#experience' },
+  { text: 'Tanzania Revenue Authority', href: '#experience' },
+  { text: 'mentored students', href: '#experience' },
+];
+
+type Segment = { text: string; href?: string };
+
+/** Splits the body into plain text and keyword links, in order. */
+function segment(text: string): Segment[] {
+  const pattern = new RegExp(`(${KEYWORDS.map((k) => k.text).join('|')})`, 'g');
+  return text
+    .split(pattern)
+    .filter(Boolean)
+    .map((part) => ({ text: part, href: KEYWORDS.find((k) => k.text === part)?.href }));
+}
 
 @Component({
   selector: 'app-about',
-  imports: [SectionHeading, Stagger],
+  imports: [SectionHeading, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      id="about"
-      class="mx-auto flex max-w-6xl scroll-mt-24 flex-col gap-12 px-6 py-20 md:flex-row md:items-center lg:px-10"
-    >
-      <div class="md:w-1/2">
-        <app-section-heading text="About Me" />
-        <p class="text-muted md:text-lg">{{ about }}</p>
-      </div>
+    <section id="about" class="page-section overflow-x-clip">
+      <app-section-heading text="About" accent="me" index="01" />
 
-      <div appStagger [staggerGap]="110" class="md:w-1/2 flex flex-col items-center gap-6">
-        <div
-          class="relative shrink-0 rounded-[30px] overflow-hidden border border-line bg-surface/5 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.35)]"
-          style="width: 100%; max-width: 360px; aspect-ratio: 4 / 5"
-        >
-          <img
-            [src]="images.portrait"
-            alt="Portrait of Fatma Nassib Abdallah"
-            class="h-full w-full object-cover object-center"
-          />
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="about-photo group relative mx-auto h-fit w-full max-w-[380px] self-center lg:col-span-5 lg:mx-0">
+          <!-- Outline arch behind the photo; slides home on hover. -->
+          <div
+            class="arch absolute inset-0 translate-x-3 translate-y-3 border border-accent transition-transform duration-700 ease-[var(--ease-out-quart)] group-hover:translate-x-0 group-hover:translate-y-0"
+            aria-hidden="true"
+          ></div>
+          <div class="arch relative aspect-[4/5] border border-line bg-surface">
+            <div class="sd-parallax h-full w-full">
+              <img
+                [src]="images.portrait"
+                alt="Portrait of Fatma Nassib Abdallah"
+                loading="lazy"
+                class="h-full w-full object-cover object-[center_20%]"
+              />
+            </div>
+          </div>
+
         </div>
-        <p class="text-center text-xs uppercase tracking-[0.2em] text-muted-soft">
-          Fatma Nassib Abdallah
-        </p>
+
+        <div class="flex flex-col gap-8 lg:col-span-7 lg:self-center">
+          <p class="sd-words font-display text-[clamp(28px,3.4vw,44px)] leading-[1.1] text-fg" [attr.aria-label]="lead">
+            @for (word of words; track $index) {
+              <span
+                class="word"
+                aria-hidden="true"
+                [style.--from]="'cover ' + (10 + $index * 2.6) + '%'"
+                [style.--to]="'cover ' + (18 + $index * 2.6) + '%'"
+              >{{ word }} </span>
+            }
+          </p>
+
+          <!-- Kept on one line: whitespace between the pieces would show as stray spaces. -->
+          <p class="max-w-2xl text-body-lg leading-relaxed text-muted">@for (part of parts; track $index) {@if (part.href) {<a [href]="part.href" (click)="jump.emit({ id: part.href.slice(1), event: $event })" class="marker text-fg no-underline">{{ part.text }}</a>} @else {<span>{{ part.text }}</span>}}</p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="#contact" (click)="jump.emit({ id: 'contact', event: $event })" class="btn btn-filled group/hi">
+              <app-icon name="hand" sizeClass="wave-hand h-4 w-4" />
+              Say hi
+            </a>
+            <a href="#projects" (click)="jump.emit({ id: 'projects', event: $event })" class="btn btn-ghost group/see">
+              See my projects
+              <app-icon name="arrow-up-right" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/see:-translate-y-0.5 group-hover/see:translate-x-0.5" />
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   `,
 })
 export class About {
-  protected readonly about = ABOUT_TEXT;
+  protected readonly lead = LEAD;
+  /** The lead split into words, so each can light up in turn on scroll. */
+  protected readonly words = LEAD.split(/\s+/);
+  protected readonly parts = segment(REST.join(' '));
   protected readonly images = IMAGES;
+
+  /** Asks the shell to scroll to a section, so the fixed header offset is respected. */
+  readonly jump = output<{ id: string; event: Event }>();
+
 }

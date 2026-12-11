@@ -34,6 +34,8 @@ export type Experience = {
   readonly location: string;
   readonly highlights: readonly string[];
   readonly current?: boolean;
+  /** Shown instead of a length worked out from the period, e.g. for short roles. */
+  readonly duration?: string;
 };
 
 export type ProjectImage = {
@@ -42,7 +44,7 @@ export type ProjectImage = {
   readonly alt: string;
 };
 
-/** One piece of a multi-part system, shown on the featured project card. */
+/** One piece of a multi-part system, listed under the project. */
 export type ProjectPart = {
   readonly label: string;
   readonly detail: string;
@@ -69,6 +71,10 @@ export type Education = {
   readonly institution: string;
   readonly period: string;
   readonly detail?: string;
+  /** Subjects in which this was the top result. */
+  readonly bestIn?: readonly string[];
+  /** Other school honours. */
+  readonly awards?: readonly string[];
 };
 
 export type Certification = {
@@ -111,7 +117,7 @@ export const PROFILE = {
 
 export const IMAGES = {
   /** Hero portrait (served from public/). */
-  hero: 'images/lv_0_20261027193429.jpg',
+  hero: 'images/fatma-hero.jpg',
   /** Navigation avatar (served from public/). */
   avatar: 'images/fatma-avatar.jpg',
   /** About-section portrait (served from public/). */
@@ -132,14 +138,20 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const HERO = {
   greeting: "I'm Fatma Nassib Abdallah.",
   roles: 'Web and mobile development, cybersecurity, and networking.',
-  bio: 'I have worked on web and mobile applications, including Angular modules for a national health information system, backend services, and admin dashboards.',
+  bio: 'Fresh out of the University of Dar es Salaam with real work behind me: a ride-sharing app, tools for health data, and plenty of bugs squashed along the way.',
   /** Light-theme hero: stamped headline broken into fixed lines. */
   headline: ['Building', 'software', 'that carries'],
   headlineTail: 'weight.',
 } as const;
 
 export const ABOUT_TEXT =
-  'I am a Computer Science graduate from the University of Dar es Salaam (2026). I like work where the details matter. On Rishfy, our final year ride-sharing platform, I owned the Flutter app and built the service that tells passengers and drivers what is happening with their trip. At DHIS2 I built a tool that finds errors in health records before they reach a report. I have also kept a department network running at the Tanzania Revenue Authority, tested software against its requirements, and mentored students who are just starting in tech.';
+  'I’m Fatma, a 2026 Computer Science graduate from the University of Dar es Salaam who loves building things people actually use. ' +
+  'I care about the small details: a button that is easy to find, a mistake caught before it reaches a report. ' +
+  'On Rishfy, our final year ride-sharing app, I built the Flutter app and the service that keeps passengers and drivers updated on their trip. ' +
+  'At DHIS2 I made a tool that spots errors in health records, and at the Tanzania Revenue Authority I kept a department network running. ' +
+  'Some of my favourite moments, though, were the weeks I mentored students taking their first steps in tech. ' +
+  'Away from the screen you will find me lost in a novel, on skates, or out on my bike. ' +
+  'And before code there was geography, the subject I topped at both O-Level and A-Level, which may explain why I still like knowing how things connect.';
 
 export const EXPERIENCE: readonly Experience[] = [
   {
@@ -166,6 +178,7 @@ export const EXPERIENCE: readonly Experience[] = [
     role: 'ICT Mentor',
     company: 'Help to Help, TGEE IT Bootcamp',
     period: 'Mar 2026 - Apr 2026',
+    duration: '2 weeks',
     location: 'Dar es Salaam, Tanzania',
     highlights: [
       'Helped deliver ICT sessions on digital literacy, internet safety, and introductory programming.',
@@ -355,13 +368,13 @@ export const PROJECTS: readonly Project[] = [
 ];
 
 export const INTERESTS: readonly string[] = [
-  'Travel Photography',
-  'Open Source',
-  'Cybersecurity',
-  'Data Engineering',
-  'Mentoring',
-  'UI/UX Design',
-  'Community Tech Events',
+  'Reading novels',
+  'Skating',
+  'Bike riding',
+  'Cooking',
+  'Swimming',
+  'Travelling',
+  'Music',
 ];
 
 export const EDUCATION: readonly Education[] = [
@@ -375,11 +388,17 @@ export const EDUCATION: readonly Education[] = [
     qualification: 'Advanced Certificate of Secondary Education (A-Level)',
     institution: 'RoNeCa Girls High School',
     period: '2023',
+    detail: 'Combination: PGM (Physics, Geography, Mathematics).',
+    bestIn: ['Geography'],
+    awards: ['Academic Prefect certificate'],
   },
   {
     qualification: 'Certificate of Secondary Education (O-Level)',
     institution: 'RoNeCa Girls Secondary School',
     period: '2020',
+    detail: 'Class: Science.',
+    bestIn: ['Basic Mathematics', 'English', 'Geography', 'Civics', 'History', 'Chemistry'],
+    awards: ['Best Student of the Year, Form 4', 'Best Student of the Year, Form 3'],
   },
 ];
 

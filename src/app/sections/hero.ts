@@ -1,241 +1,303 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  OnInit,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, output, signal } from '@angular/core';
 
-import { HERO, IMAGES, NAV_ITEMS, PROFILE } from '../data/portfolio.data';
-import { Icon } from '../shared/icon';
+import { CERTIFICATIONS, EXPERIENCE, IMAGES, PROFILE, PROJECTS } from '../data/portfolio.data';
+import { Icon, type IconName } from '../shared/icon';
 import { Magnetic } from '../shared/magnetic.directive';
 
+interface Hat {
+  id: string;
+  label: string;
+  icon: IconName;
+  motion: string;
+  line: string;
+  proof: readonly { text: string; id: string }[];
+}
+
+/** The three things I do, one "hat" at a time. */
+const HATS: readonly Hat[] = [
+  {
+    id: 'dev',
+    label: 'Developer',
+    icon: 'code',
+    motion: 'chip-twist',
+    line: 'I build web and mobile apps that feel easy to use, from the first screen to the server behind it.',
+    proof: [
+      { text: 'Rishfy', id: 'projects' },
+      { text: 'DHIS2', id: 'experience' },
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    icon: 'shield-check',
+    motion: 'tile-pulse',
+    line: 'I test software and hunt for the gaps before anyone else finds them.',
+    proof: [
+      { text: 'Software Tester', id: 'experience' },
+      { text: 'Security certificates', id: 'certifications' },
+    ],
+  },
+  {
+    id: 'networks',
+    label: 'Networks',
+    icon: 'network',
+    motion: 'chip-hop',
+    line: 'I set up and look after networks, so the office just works and nobody has to think about it.',
+    proof: [{ text: 'Tanzania Revenue Authority', id: 'experience' }],
+  },
+];
+
+/** How long each hat stays on before the next one (matches .hat-fill). */
+const HAT_MS = 5000;
+
 /**
- * Hero unified design.
- *
- * A portrait-led hero with scroll-driven parallax. The canvas panel sweeps up
- * over the photo as you scroll.
+ * Hero in the site's editorial style: a waving hello, the name set large
+ * (letters lift under the pointer), a "pick a hat" switcher that explains
+ * what I do with links to the proof, the arched portrait with a speech
+ * bubble, and a row of shortcuts into the site.
  */
 @Component({
   selector: 'app-hero',
   imports: [Icon, Magnetic],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      id="home"
-      class="relative"
-      [style.--p]="progress()"
-      [style.--headline-opacity]="contentOpacity()"
-      aria-labelledby="hero-headline"
-    >
-        <!--
-          Sticky stage. The section is taller than one screen (100svh + --pin), so
-          the photograph and copy stay fixed for an extra --pin of scroll while
-          the panel below sweeps up over them. This is what makes the exit
-          read as a deliberate transition rather than the page scrolling past.
-        -->
-        <div class="sticky top-0 h-[100svh] overflow-hidden">
-          <!--
-            Parallax, now on the pinned stage so it actually plays.
-            Mobile: the photo spans the copy width, so a large scale left the
-            portrait sliding under the headline. Zoom stays small (2%) and the
-            drift is upward only, away from where the text sits.
-            Desktop: the photo is offset right of the copy, so it can travel far
-            more. The drift is DOWNWARD and the scale is modest, because the panel
-            rises from the bottom: pulling the image down while zooming in keeps
-            the face in the open band above the panel's edge. A larger scale
-            pushed the chin down into the panel and sliced the face.
-          -->
-          <div class="absolute inset-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[68%] [transform:scale(calc(1+var(--p)*0.02))] md:[transform:translate3d(0,calc(var(--p)*4svh),0)_scale(calc(1+var(--p)*0.06))]">
-            <img
-              [src]="images.hero"
-              alt=""
-              aria-hidden="true"
-              class="settle-in h-full w-full object-cover object-[center_15%] md:object-[center_28%]"
-              fetchpriority="high"
-            />
-            <div class="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
-          </div>
+    <section id="home" class="relative flex min-h-[100svh] flex-col" aria-labelledby="hero-headline">
+      <div class="section-shell mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-center gap-x-12 gap-y-10 pb-10 pt-28 md:pt-14 lg:grid-cols-12 lg:pt-10">
+        <!-- Hello + name + hats -->
+        <div class="flex flex-col lg:col-span-7">
+          <p class="rise-in inline-flex items-center gap-2.5 text-[15px] font-medium text-muted" style="--enter-delay: 80ms">
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-accent">
+              <app-icon name="hand" sizeClass="hello-wave h-4 w-4" />
+            </span>
+            Hello, I’m
+          </p>
 
-          <div
-            class="section-shell relative flex h-full flex-col justify-end pb-10 pt-[calc(4.5rem+2svh)] text-white lg:max-w-[58%] lg:justify-center lg:pb-10 lg:text-fg"
-            [style.opacity]="contentOpacity()"
-            [style.transform]="'translate3d(0,' + -progress() * 9 + 'rem,0)'"
-            [style.filter]="blurPx()"
+          <h1
+            id="hero-headline"
+            class="screamer mt-4 [font-size:clamp(56px,min(8.4vw,12.5svh),136px)]"
+            [attr.aria-label]="profile.name"
           >
-            <!-- The introduction arrives in sequence (see rise-in). -->
-            <h1
-              id="hero-headline"
-              class="screamer rise-in mb-4 text-white [font-size:clamp(30px,min(9vw,7svh),120px)] md:mb-6 lg:text-fg"
-              style="--enter-delay: 120ms"
-            >
-              {{ hero.greeting }}
-            </h1>
+            @for (line of nameLines; track line.text; let i = $index) {
+              <span class="line-mask" [class]="i === 1 ? 'lg:pl-[12%]' : ''" aria-hidden="true">
+                <span [class.accent-italic]="i === 2" [style.--enter-delay]="150 + i * 110 + 'ms'">
+                  @for (ch of line.chars; track $index) {<span class="hero-letter">{{ ch }}</span>}
+                </span>
+              </span>
+            }
+          </h1>
 
-            <p
-              class="rise-in mb-6 text-caption leading-snug text-white/90 md:text-body md:text-body-lg lg:text-muted"
-              style="--enter-delay: 260ms"
-            >
-              {{ hero.roles }}
-            </p>
-
-            <div class="flex flex-col gap-6">
-              <div class="max-w-xl">
-                <p
-                  class="rise-in max-w-lg text-caption leading-snug text-white/90 md:text-body lg:text-muted"
-                  style="--enter-delay: 380ms"
+          <!-- Pick a hat -->
+          <div
+            class="rise-in mt-8 max-w-xl"
+            style="--enter-delay: 520ms"
+            (mouseenter)="paused.set(true)"
+            (mouseleave)="paused.set(false)"
+            (focusin)="paused.set(true)"
+            (focusout)="paused.set(false)"
+          >
+            <p class="mono mb-3 text-[10px] uppercase text-muted-soft">Pick a hat</p>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="What I do">
+              @for (hat of hats; track hat.id; let i = $index) {
+                <button
+                  type="button"
+                  role="tab"
+                  [id]="'hat-' + hat.id"
+                  [attr.aria-selected]="i === active()"
+                  aria-controls="hat-panel"
+                  (click)="pick(i)"
+                  [class]="
+                    'hat relative inline-flex items-center gap-2 overflow-hidden rounded-full border px-4 py-2 text-sm font-medium transition-[background-color,border-color,color] duration-300 ' +
+                    (i === active() ? 'border-fg bg-fg text-canvas' : 'border-line text-fg hover:border-fg')
+                  "
                 >
-                  {{ hero.bio }}
-                </p>
-                <div class="rise-in mt-5 flex flex-wrap gap-3 md:mt-6" style="--enter-delay: 500ms">
-                  <a
-                    href="#about"
-                    appMagnetic
-                    [magneticStrength]="5"
-                    class="btn btn-cream group/cta px-5 py-3 text-caption md:text-body"
-                  >
-                    See more
-                    <app-icon name="arrow-down" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-y-0.5" />
-                  </a>
-                  <button
-                    type="button"
-                    appMagnetic
-                    [magneticStrength]="4"
-                    class="btn btn-glass px-5 py-3 text-caption md:text-body"
-                    (click)="cvRequested.emit()"
-                    [attr.aria-disabled]="!hasCv"
-                    [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
-                  >
-                    Download CV
-                    <app-icon name="download" sizeClass="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+                  <app-icon [name]="hat.icon" [sizeClass]="'h-4 w-4 ' + (i === active() ? hat.motion : '')" />
+                  {{ hat.label }}
+                  @if (i === active() && autoplay) {
+                    @for (t of [tick()]; track t) {
+                      <span class="hat-fill absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full bg-accent-soft" [class.is-paused]="paused()" aria-hidden="true"></span>
+                    }
+                  }
+                </button>
+              }
+            </div>
 
+            @let hat = current();
+            <div id="hat-panel" role="tabpanel" [attr.aria-labelledby]="'hat-' + hat.id" class="mt-5 min-h-[7.5rem]">
+              @for (h of [hat]; track h.id) {
+                <p class="word-swap-in text-[clamp(18px,1.6vw,21px)] font-medium leading-snug tracking-[-0.01em] text-fg">{{ h.line }}</p>
+                <p class="word-swap-in mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                  <span class="mono text-[10px] uppercase text-muted-soft">See it in</span>
+                  @for (p of h.proof; track p.text) {
+                    <a [href]="'#' + p.id" (click)="jump.emit({ id: p.id, event: $event })" class="marker font-medium text-fg no-underline">{{ p.text }}</a>
+                  }
+                </p>
+              }
             </div>
           </div>
-        </div>
 
-        <!--
-          The pin runway: empty space after the sticky stage, which is what keeps
-          the hero on screen for 55svh of scroll.
-        -->
-        <div class="pointer-events-none h-[55svh]" aria-hidden="true"></div>
-
-        <!--
-          The panel rises inside the pinned stage: it starts a screen below the
-          fold and rides up to the bottom edge as progress goes 0 -> 1, covering
-          the photograph. It has to live inside the sticky element. As a
-          sibling it could never overlap the pinned photo, which is why an
-          earlier version sat off-screen for the whole handover.
-        -->
-        <div
-          class="canvas-panel pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-canvas"
-          [style.transform]="panelTransform()"
-        >
-          <!--
-            The panel's body. A hairline at the top edge is what makes it read as
-            a surface sweeping over the photo rather than a card floating on it.
-          -->
-          <!-- Location lives here only; repeating it in the row above was duplication. -->
-          <div class="section-shell flex flex-wrap items-center justify-between gap-4 border-t border-line-strong pb-8 pt-4 md:!pl-32">
-            <p class="eyebrow text-muted-soft">{{ profile.location }}</p>
-            <a
-              href="#about"
-              class="pointer-events-auto eyebrow group inline-flex items-center gap-2 text-fg transition-colors hover:text-accent"
-            >
-              Continue to the work
-              <app-icon name="arrow-down" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+          <div class="rise-in mt-6 flex flex-wrap gap-3" style="--enter-delay: 640ms">
+            <a href="#projects" (click)="jump.emit({ id: 'projects', event: $event })" appMagnetic [magneticStrength]="5" class="btn btn-filled">
+              View my work
+              <app-icon name="arrow-down" sizeClass="nudge-down h-4 w-4" />
             </a>
+            <button
+              type="button"
+              appMagnetic
+              [magneticStrength]="4"
+              class="btn btn-ghost group/cv"
+              (click)="cvRequested.emit()"
+              [attr.aria-disabled]="!hasCv"
+              [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
+            >
+              Download CV
+              <app-icon name="download" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cv:translate-y-0.5" />
+            </button>
           </div>
         </div>
-      </section>
+
+        <!-- Portrait -->
+        <div
+          class="hero-photo relative mx-auto w-full max-w-[300px] self-center sm:max-w-[360px] lg:col-span-5 lg:mx-0 lg:max-w-[420px] lg:justify-self-end"
+          (pointermove)="tilt($event)"
+          (pointerleave)="untilt($event)"
+        >
+          <!-- Arch outlines rippling out behind the photo. -->
+          <svg aria-hidden="true" class="hero-rings pointer-events-none absolute bottom-0 left-1/2 h-[118%] w-auto -translate-x-1/2 text-accent" viewBox="0 0 400 520" fill="none">
+            @for (r of rings; track r) {
+              <path [attr.d]="'M' + (200 - r) + ' 520V' + (200 + r * 0.15) + 'a' + r + ' ' + r + ' 0 0 1 ' + r * 2 + ' 0V520'" stroke="currentColor" stroke-width="1" [style.--i]="$index" />
+            }
+          </svg>
+
+          <div class="photo-tilt relative">
+            <div class="arch unveil-up relative aspect-[4/5] border border-line bg-surface" style="--enter-delay: 180ms">
+              <div class="sd-parallax h-full w-full">
+                <img
+                  [src]="images.hero"
+                  alt="Portrait of Fatma Nassib Abdallah"
+                  class="settle-in h-full w-full object-cover object-[center_22%]"
+                  style="--enter-delay: 180ms"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+
+            <!-- Floating icon bubbles. -->
+            @for (b of bubbles; track b.icon) {
+              <span
+                [class]="'float-y absolute grid h-11 w-11 place-items-center rounded-full border border-line bg-canvas text-accent shadow-[0_10px_24px_-12px_rgba(20,26,51,0.35)] ' + b.place"
+                [style.animation-delay]="b.delay"
+                aria-hidden="true"
+              >
+                <app-icon [name]="b.icon" sizeClass="h-5 w-5" />
+              </span>
+            }
+
+            <!-- Speech bubble: pops on arrival and on hover. -->
+            <p class="speech pointer-events-none absolute -top-4 left-0 z-10 rounded-2xl rounded-bl-sm bg-fg px-4 py-2.5 text-sm font-medium text-canvas shadow-lg sm:-left-10" role="note">
+              <span class="inline-flex items-center gap-2">
+                <app-icon name="sparkles" sizeClass="h-4 w-4 text-accent-soft" />
+                Thanks for stopping by!
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Shortcuts into the site, with live numbers. -->
+        <nav aria-label="Start here" class="rise-in grid gap-3 lg:col-span-12 lg:grid-cols-3" style="--enter-delay: 800ms">
+          @for (card of tour; track card.id) {
+            <a
+              [href]="'#' + card.id"
+              (click)="jump.emit({ id: card.id, event: $event })"
+              class="tour-card group flex items-center gap-4 rounded-[22px] border border-line bg-surface/40 p-4 transition-[background-color,border-color,transform,color] duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-fg hover:bg-fg hover:text-canvas"
+            >
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition-colors duration-500 group-hover:bg-accent-soft group-hover:text-fg">
+                <app-icon [name]="card.icon" [sizeClass]="'h-5 w-5 ' + card.motion" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="mono block text-[10px] uppercase text-muted-soft transition-colors duration-500 group-hover:text-canvas/60">{{ card.kicker }}</span>
+                <span class="block truncate font-semibold">{{ card.title }}</span>
+              </span>
+              <app-icon name="arrow-up-right" sizeClass="h-4 w-4 shrink-0 opacity-50 transition-[transform,opacity] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+            </a>
+          }
+        </nav>
+      </div>
+    </section>
   `,
 })
-export class Hero implements OnInit, OnDestroy {
-  private readonly document = inject(DOCUMENT);
-
-  /** Active theme; drives which hero is rendered. */
-  readonly theme = input<'light' | 'dark'>('light');
-
-  protected readonly hero = HERO;
+export class Hero {
   protected readonly images = IMAGES;
-  protected readonly navItems = NAV_ITEMS;
   protected readonly profile = PROFILE;
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
-
-  /** 0 at the top of the hero; 1 when the pinned stage has fully handed over. */
-  protected readonly progress = signal(0);
-
-  /**
-   * The copy holds at full strength for the first half of the pinned scroll and
-   * only then begins to leave.
-   *
-   * The fade has to finish BEFORE the panel arrives, or the two fight: the text
-   * dies while the panel is still empty, and you are left staring at a dim hero
-   * with a stray hairline at the bottom (exactly what scroll ~280 used to show).
-   * Timing below: copy leaves over 0.50 to 0.88, panel arrives over 0.45 to 1.0.
-   */
-  protected readonly contentOpacity = computed(() => {
-    const p = this.progress();
-    return Math.max(0, 1 - Math.max(0, p - 0.5) / 0.32);
-  });
-
-  /** Copy defocuses as it leaves, so the handover feels like depth, not a cut. */
-  protected readonly blurPx = computed(() => {
-    const leaving = Math.max(0, this.progress() - 0.5) / 0.5;
-    return `blur(${(Math.min(1, leaving) * 5).toFixed(2)}px)`;
-  });
-
-  /**
-   * The panel's travel, in % of its own height.
-   *
-   * Delayed so the panel starts rising only once the copy has begun to clear,
-   * then eased out (fast off the mark, gentle landing) so it reads as a surface
-   * being laid down over the photo rather than a late cut.
-   */
-  protected readonly panelTransform = computed(() => {
-    const p = this.progress();
-    const local = Math.min(1, Math.max(0, (p - 0.45) / 0.55));
-    const travelled = 1 - Math.pow(1 - local, 2.2);
-    return `translate3d(0, ${((1 - travelled) * 130).toFixed(2)}%, 0)`;
-  });
-
   readonly cvRequested = output<void>();
+  /** Asks the shell to scroll, so its offset is respected. */
+  readonly jump = output<{ id: string; event: Event }>();
 
-  private frame?: number;
+  /** The name as three lines of letters, so each letter can react on hover. */
+  protected readonly nameLines = ['Fatma', 'Nassib', 'Abdallah.'].map((text) => ({ text, chars: [...text] }));
 
-  ngOnInit(): void {
-    this.document.defaultView?.addEventListener('scroll', this.onScroll, { passive: true });
-    this.onScroll();
-  }
+  protected readonly hats = HATS;
+  protected readonly active = signal(0);
+  protected readonly current = computed(() => HATS[this.active()]);
+  protected readonly paused = signal(false);
+  /** Bumped on every change, so the progress bar restarts. */
+  protected readonly tick = signal(0);
+  protected readonly autoplay =
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  ngOnDestroy(): void {
-    this.document.defaultView?.removeEventListener('scroll', this.onScroll);
-    if (this.frame !== undefined) {
-      cancelAnimationFrame(this.frame);
-    }
-  }
+  protected readonly rings = [150, 175, 200];
 
-  private onScroll = (): void => {
-    if (this.frame !== undefined) {
+  protected readonly bubbles: readonly { icon: IconName; place: string; delay: string }[] = [
+    { icon: 'code', place: '-left-4 top-[30%] sm:-left-6', delay: '0s' },
+    { icon: 'shield-check', place: '-right-3 top-[14%] sm:-right-5', delay: '-1.4s' },
+    { icon: 'network', place: '-right-4 bottom-[18%] sm:-right-6', delay: '-2.8s' },
+  ];
+
+  protected readonly tour: readonly { id: string; kicker: string; title: string; icon: IconName; motion: string }[] = [
+    { id: 'projects', kicker: `${PROJECTS.length} projects`, title: `Start with ${PROJECTS[0].title}`, icon: 'smartphone', motion: 'tour-wiggle' },
+    { id: 'experience', kicker: `${EXPERIENCE.length} roles`, title: 'Where I’ve worked', icon: 'briefcase', motion: 'tour-hop' },
+    { id: 'certifications', kicker: `${CERTIFICATIONS.length} certificates`, title: 'What I’ve trained in', icon: 'award', motion: 'tour-pulse' },
+  ];
+
+  constructor() {
+    if (!this.autoplay) {
       return;
     }
-    this.frame = requestAnimationFrame(() => {
-      this.frame = undefined;
-      const view = this.document.defaultView;
-      if (!view) {
+    // Counts only unpaused time, so it stays in step with the progress bar.
+    const timer = setInterval(() => {
+      if (this.paused() || document.hidden) {
         return;
       }
-      // Scroll distance over which the stage stays pinned, in px. Must match
-      // `--pin` on the sticky element (55svh) for the handover to line up.
-      const span = Math.max(1, view.innerHeight * 0.55);
-      this.progress.set(Math.min(1, Math.max(0, view.scrollY / span)));
-    });
-  };
+      this.elapsed += 100;
+      if (this.elapsed >= HAT_MS) {
+        this.pick((this.active() + 1) % HATS.length);
+      }
+    }, 100);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  private elapsed = 0;
+
+  protected pick(index: number): void {
+    this.elapsed = 0;
+    this.active.set(index);
+    this.tick.update((t) => t + 1);
+  }
+
+  /** Leans the photo a little toward the pointer. */
+  protected tilt(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+      return;
+    }
+    const el = event.currentTarget as HTMLElement;
+    const box = el.getBoundingClientRect();
+    el.style.setProperty('--px', ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+    el.style.setProperty('--py', ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+  }
+
+  protected untilt(event: PointerEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    el.style.setProperty('--px', '0');
+    el.style.setProperty('--py', '0');
+  }
 }
