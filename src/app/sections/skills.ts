@@ -33,7 +33,7 @@ import { Stagger } from '../shared/stagger.directive';
             <span class="mono text-xs text-accent md:col-span-1 md:pt-3">{{ pad($index + 1) }}</span>
 
             <div class="md:col-span-4">
-              <h3 class="text-[clamp(30px,3.2vw,42px)] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-2">
+              <h3 class="serif text-[clamp(30px,3.2vw,42px)] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-2">
                 {{ group.title }}
               </h3>
               <p class="mt-2 text-sm text-muted">{{ group.summary }}</p>

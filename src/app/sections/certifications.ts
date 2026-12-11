@@ -64,7 +64,7 @@ import { Stagger } from '../shared/stagger.directive';
         ></span>
         <span class="mono text-[11px] uppercase text-accent md:col-span-2">{{ cert.issued }}</span>
         <span class="md:col-span-5">
-          <span class="block font-display text-[26px] leading-[1.1] text-fg transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1">
+          <span class="block text-lg font-semibold leading-snug tracking-[-0.01em] text-fg transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1">
             {{ cert.name }}
           </span>
           <span class="mt-1 block text-sm text-muted">{{ cert.issuer }}</span>

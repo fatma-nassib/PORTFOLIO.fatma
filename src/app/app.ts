@@ -52,7 +52,7 @@ import { Skills } from './sections/skills';
         <div class="intro-mark flex flex-col items-center gap-6">
           <span class="arch grid h-24 w-20 place-items-center bg-panel-fg font-display text-5xl italic text-panel">fn</span>
           <span class="font-display text-3xl">Fatma Nassib <span class="italic text-accent-soft">Abdallah</span></span>
-          <span class="intro-bar kanga w-56 text-accent-soft"></span>
+          <span class="intro-bar h-px w-56 bg-accent-soft"></span>
         </div>
       </div>
     }
@@ -77,7 +77,7 @@ import { Skills } from './sections/skills';
             aria-hidden="true"
           >fn</span>
           <span class="hidden leading-tight sm:block">
-            <span class="block font-display text-lg">{{ name }}</span>
+            <span class="block text-[15px] font-semibold tracking-[-0.01em]">{{ name }}</span>
             <span class="mono block text-[10px] uppercase text-muted-soft">Software · Security · Networks</span>
           </span>
         </a>
@@ -93,7 +93,7 @@ import { Skills } from './sections/skills';
                   [class.is-active]="activeSection() === item.id"
                   [attr.aria-current]="activeSection() === item.id ? 'true' : null"
                 >
-                  <span class="nav-index">{{ pad($index + 1) }}</span>{{ item.label }}
+                  {{ item.label }}
                 </a>
               </li>
             }
@@ -148,7 +148,6 @@ import { Skills } from './sections/skills';
                 <span class="screamer text-[clamp(36px,9vw,56px)]">{{ item.label }}</span>
               </a>
             }
-            <span class="kanga mt-8 text-accent/50" aria-hidden="true"></span>
           </nav>
         </div>
       }
@@ -166,7 +165,7 @@ import { Skills } from './sections/skills';
     </main>
 
     <footer class="section-shell mx-auto max-w-7xl pb-10 pt-4">
-      <span class="kanga mb-10 text-accent/50" aria-hidden="true"></span>
+      <div class="mb-10 h-px bg-line" aria-hidden="true"></div>
       <p class="screamer select-none text-center text-[clamp(44px,10.5vw,168px)] leading-none text-fg/90" aria-hidden="true">
         Fatma <span class="accent-italic">Nassib</span> Abdallah
       </p>

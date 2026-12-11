@@ -23,11 +23,6 @@ type FormStatus = 'idle' | 'sending' | 'success' | 'error';
   template: `
     <section id="contact" class="page-section">
       <div class="panel-ink relative overflow-hidden rounded-[32px] px-6 py-12 sm:px-10 md:px-14 md:py-16">
-        <span class="kanga absolute inset-x-0 top-0 text-accent-soft/40" aria-hidden="true"></span>
-        <div
-          class="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-accent/25 blur-3xl"
-          aria-hidden="true"
-        ></div>
 
         <div class="relative grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div class="flex flex-col gap-8 lg:col-span-6">
@@ -44,7 +39,7 @@ type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
             <a
               [href]="'mailto:' + email"
-              class="link-draw w-fit font-display text-[clamp(22px,2.6vw,34px)] text-panel-fg hover:text-accent-soft"
+              class="link-draw w-fit break-all text-[clamp(18px,2vw,24px)] font-medium tracking-[-0.01em] text-panel-fg hover:text-accent-soft"
             >
               {{ email }}
             </a>

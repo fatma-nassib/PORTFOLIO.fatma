@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Editorial section heading: a mono index and label over a kanga-border rule,
+ * Editorial section heading: a mono index and label over a hairline rule,
  * then a serif title whose last words (`accent`) are set in clay italic.
  * The subtitle sits to the right on wide screens, like a standfirst.
  */
@@ -14,8 +14,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         @if (index()) {
           <span class="eyebrow text-accent">({{ index() }})</span>
         }
-        <span class="eyebrow">{{ eyebrow() || text() }}</span>
-        <span class="kanga flex-1 text-line opacity-80" aria-hidden="true"></span>
+        <span class="eyebrow text-muted">{{ eyebrow() || text() }}</span>
+        <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
       </div>
 
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">

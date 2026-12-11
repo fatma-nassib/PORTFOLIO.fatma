@@ -111,7 +111,7 @@ export const PROFILE = {
 
 export const IMAGES = {
   /** Hero portrait (served from public/). */
-  hero: 'images/lv_0_20261027193429.jpg',
+  hero: 'images/fatma-hero.jpg',
   /** Navigation avatar (served from public/). */
   avatar: 'images/fatma-avatar.jpg',
   /** About-section portrait (served from public/). */

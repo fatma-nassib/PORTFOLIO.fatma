@@ -39,7 +39,7 @@ const [LEAD, ...REST] = ABOUT_TEXT.split(/(?<=\.)\s+/);
 
           <dl appStagger [staggerGap]="90" class="mt-4 grid grid-cols-2 border-t border-line sm:grid-cols-4">
             @for (fact of facts; track fact.label) {
-              <div class="flex flex-col-reverse border-b border-line py-5 pr-4 sm:border-b-0 [&:not(:last-child)]:sm:border-r sm:px-5 sm:first:pl-0">
+              <div class="flex flex-col-reverse justify-end border-b border-line py-5 pr-4 sm:border-b-0 [&:not(:last-child)]:sm:border-r sm:px-5 sm:first:pl-0">
                 <dt class="mono mt-2 text-[11px] uppercase leading-snug text-muted-soft">{{ fact.label }}</dt>
                 <dd class="screamer text-5xl text-fg">{{ fact.value }}</dd>
               </div>

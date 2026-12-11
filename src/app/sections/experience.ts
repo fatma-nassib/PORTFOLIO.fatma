@@ -22,18 +22,14 @@ import { Icon } from '../shared/icon';
       <ol appStagger [staggerGap]="90" class="border-b border-line">
         @for (job of experience; track job.role + job.company) {
           <li class="group grid gap-4 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10">
-            <div class="mono flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase text-muted-soft md:col-span-3 md:flex-col md:pt-2">
+            <div class="mono flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase text-muted-soft md:col-span-3 md:flex-col md:pt-1">
               <span class="text-fg/80">{{ job.period }}</span>
               <span>{{ job.location }}</span>
             </div>
 
             <div class="md:col-span-9">
-              <div>
-                  <h3 class="text-[clamp(26px,2.6vw,36px)] leading-[1.05] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1.5">
-                    {{ job.role }}
-                  </h3>
-                  <p class="mt-2 text-[15px] font-semibold text-accent">{{ job.company }}</p>
-              </div>
+              <h3 class="text-xl md:text-[22px]">{{ job.role }}</h3>
+              <p class="mt-1 text-[15px] font-medium text-accent">{{ job.company }}</p>
 
               <ul class="mt-5 flex max-w-3xl flex-col gap-2 text-muted">
                 @for (highlight of job.highlights; track highlight) {
@@ -48,43 +44,40 @@ import { Icon } from '../shared/icon';
         }
       </ol>
 
-      <div appStagger [staggerGap]="120" class="grid gap-5 lg:grid-cols-12">
-        <div class="panel-ink relative overflow-hidden rounded-[28px] p-8 md:p-10 lg:col-span-7">
-          <span class="kanga absolute inset-x-0 top-0 text-accent-soft/40" aria-hidden="true"></span>
-          <div class="mb-8 flex items-center gap-3">
-            <app-icon name="graduation-cap" sizeClass="h-5 w-5 text-accent-soft" />
-            <h3 class="mono text-xs uppercase tracking-[0.12em]">Education</h3>
-          </div>
-          <ul class="flex flex-col divide-y divide-white/10">
-            @for (entry of education; track entry.qualification) {
-              <li class="py-5 first:pt-0 last:pb-0">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h4 class="text-2xl leading-tight md:text-[28px]">{{ entry.qualification }}</h4>
-                  <p class="mono text-xs uppercase text-white/55">{{ entry.period }}</p>
-                </div>
-                <p class="mt-1.5 text-sm text-white/70">{{ entry.institution }}</p>
-                @if (entry.detail) {
-                  <p class="mt-1 text-sm text-accent-soft">{{ entry.detail }}</p>
-                }
-              </li>
-            }
-          </ul>
+      <!-- Education: a navy band, one column per qualification. -->
+      <div class="panel-ink rounded-[28px] p-8 md:p-12">
+        <div class="mb-10 flex items-center gap-3 border-b border-white/10 pb-6">
+          <app-icon name="graduation-cap" sizeClass="h-5 w-5 text-accent-soft" />
+          <p class="eyebrow text-white/80">Education</p>
         </div>
+        <ul appStagger [staggerGap]="110" class="grid gap-10 md:grid-cols-3 md:gap-8">
+          @for (entry of education; track entry.qualification) {
+            <li class="flex flex-col">
+              <p class="mono text-[11px] uppercase text-accent-soft">{{ entry.period }}</p>
+              <h4 class="mt-3 text-lg !text-white">{{ entry.qualification }}</h4>
+              <p class="mt-2 text-sm text-white/65">{{ entry.institution }}</p>
+              @if (entry.detail) {
+                <p class="mt-3 text-sm text-white/80">{{ entry.detail }}</p>
+              }
+            </li>
+          }
+        </ul>
+      </div>
 
-        <div class="rounded-[28px] border border-line bg-accent/[0.07] p-8 md:p-10 lg:col-span-5">
-          <div class="mb-8 flex items-center gap-3">
-            <app-icon name="award" sizeClass="h-5 w-5 text-accent" />
-            <h3 class="mono text-xs uppercase tracking-[0.12em]">Leadership</h3>
-          </div>
-          <ul class="flex flex-col gap-6">
-            @for (item of leadership; track item) {
-              <li class="border-l-2 border-accent pl-5">
-                <p class="font-display text-2xl leading-snug text-fg">{{ roleOf(item) }}</p>
-                <p class="mt-1 text-sm text-muted">{{ detailOf(item) }}</p>
-              </li>
-            }
-          </ul>
+      <!-- Leadership: two quiet entries, side by side. -->
+      <div class="grid gap-6 border-y border-line py-8 md:grid-cols-12">
+        <div class="flex items-center gap-3 md:col-span-3">
+          <app-icon name="award" sizeClass="h-5 w-5 text-accent" />
+          <p class="eyebrow text-muted">Leadership</p>
         </div>
+        <ul class="grid gap-6 sm:grid-cols-2 md:col-span-9">
+          @for (item of leadership; track item) {
+            <li>
+              <h4 class="text-lg">{{ roleOf(item) }}</h4>
+              <p class="mt-1 text-sm text-muted">{{ detailOf(item) }}</p>
+            </li>
+          }
+        </ul>
       </div>
     </section>
   `,

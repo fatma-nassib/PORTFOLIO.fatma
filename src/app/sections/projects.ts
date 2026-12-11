@@ -74,19 +74,13 @@ type ProjectFilter = ProjectCategory | 'all';
             <!-- Featured: a navy case-study panel. -->
             @let cover = project.images?.[0];
             <article class="panel-ink group relative overflow-hidden rounded-[32px] p-6 sm:p-10 lg:p-12">
-              <span class="kanga absolute inset-x-0 top-0 text-accent-soft/40" aria-hidden="true"></span>
-              <div
-                class="pointer-events-none absolute -bottom-40 -left-40 h-[480px] w-[480px] rounded-full bg-accent/20 blur-3xl"
-                aria-hidden="true"
-              ></div>
 
               <div class="relative grid gap-10 lg:grid-cols-12 lg:gap-14">
                 <div class="flex flex-col lg:col-span-5">
                   <div class="flex items-center gap-3">
                     <span class="mono rounded-full bg-accent px-3 py-1 text-[10px] uppercase text-white">Case study</span>
-                    <span class="mono text-[11px] uppercase text-white/50">{{ pad(i + 1) }} / {{ pad(visibleProjects().length) }}</span>
                   </div>
-                  <h3 class="mt-6 text-[clamp(56px,7vw,96px)] leading-[0.9]">{{ project.title }}</h3>
+                  <h3 class="serif mt-6 text-[clamp(56px,7vw,96px)] leading-[0.9]">{{ project.title }}</h3>
                   <p class="mono mt-4 text-[11px] uppercase text-accent-soft">{{ project.subtitle }}</p>
                   <p class="mt-6 leading-relaxed text-white/75">{{ project.description }}</p>
 
@@ -130,7 +124,7 @@ type ProjectFilter = ProjectCategory | 'all';
                               <span class="rounded-full bg-accent px-1.5 py-px text-[9px] text-white">My part</span>
                             }
                           </dt>
-                          <dd class="mt-2 font-display text-xl leading-snug text-white/90">{{ part.detail }}</dd>
+                          <dd class="mt-2 text-[15px] font-medium leading-snug text-white/90">{{ part.detail }}</dd>
                         </div>
                       }
                     </dl>
@@ -190,7 +184,7 @@ type ProjectFilter = ProjectCategory | 'all';
 
               <div class="flex flex-col lg:col-span-5" [class.lg:order-1]="i % 2 === 0">
                 <span class="mono text-xs text-accent">{{ pad(i + 1) }} / {{ pad(visibleProjects().length) }}</span>
-                <h3 class="mt-4 text-[clamp(38px,4vw,56px)] leading-[0.95] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1.5">
+                <h3 class="serif mt-4 text-[clamp(38px,4vw,56px)] leading-[0.95] transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:translate-x-1.5">
                   {{ project.title }}
                 </h3>
                 <p class="mono mt-3 text-[11px] uppercase text-accent">{{ project.subtitle }}</p>
