@@ -76,6 +76,8 @@ export type Certification = {
   readonly focus: SkillCategory;
   /** Public credential link, omit when the certificate is offline only. */
   readonly url?: string;
+  /** Shown before "Show all"; keep this to about six. */
+  readonly featured?: boolean;
 };
 
 export type ContactLink = {
@@ -137,13 +139,6 @@ export const HERO = {
 export const ABOUT_TEXT =
   'I graduated in 2026. I have worked with Angular and Next.js on web applications, and Node.js, Fastify, and PostgreSQL on backend services. My experience also includes IT support and network maintenance at the Tanzania Revenue Authority, as well as cybersecurity training.';
 
-export const STATS: readonly Stat[] = [
-  { value: '2026', label: 'Graduated' },
-  { value: '06', label: 'Professional roles' },
-  { value: '07', label: 'Certifications' },
-  { value: '03', label: 'Shipped products' },
-];
-
 export const EXPERIENCE: readonly Experience[] = [
   {
     role: 'Software Tester',
@@ -160,6 +155,16 @@ export const EXPERIENCE: readonly Experience[] = [
     highlights: [
       'Supported conference technology and online systems for a payments organization operating across Africa.',
       'Helped plan technical requirements, participant systems, and live event support.',
+    ],
+  },
+  {
+    role: 'ICT Mentor',
+    company: 'Help to Help, TGEE IT Bootcamp',
+    period: 'Mar 2026 - Apr 2026',
+    location: 'Dar es Salaam, Tanzania',
+    highlights: [
+      'Helped deliver ICT sessions on digital literacy, internet safety, and introductory programming.',
+      'Mentored students on study and career options in technology.',
     ],
   },
   {
@@ -190,16 +195,6 @@ export const EXPERIENCE: readonly Experience[] = [
     highlights: [
       'Diagnosed hardware and software faults on office workstations and peripherals.',
       'Configured and maintained the department LAN.',
-    ],
-  },
-  {
-    role: 'ICT Mentor',
-    company: 'Help to Help, TGEE IT Bootcamp',
-    period: 'Mar 2026 - Apr 2026',
-    location: 'Dar es Salaam, Tanzania',
-    highlights: [
-      'Helped deliver ICT sessions on digital literacy, internet safety, and introductory programming.',
-      'Mentored students on study and career options in technology.',
     ],
   },
 ];
@@ -256,20 +251,7 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
       { name: 'Networking', level: 78 },
       { name: 'LAN Configuration and Maintenance', level: 78 },
       { name: 'IT Technician Support', level: 85 },
-      { name: 'Computer Hardware Maintenance', level: 82 },
       { name: 'Cybersecurity', level: 75 },
-    ],
-  },
-  {
-    title: 'Delivery and Leadership',
-    summary: 'Planning, communication, and mentoring',
-    category: 'product',
-    skills: [
-      { name: 'Agile Delivery', level: 82 },
-      { name: 'Project Management', level: 85 },
-      { name: 'Technical Training', level: 88 },
-      { name: 'Mentorship', level: 88 },
-      { name: 'Communication', level: 90 },
     ],
   },
 ];
@@ -397,21 +379,20 @@ export const EDUCATION: readonly Education[] = [
 export const CERTIFICATIONS: readonly Certification[] = [
   { name: 'CCNA: Network Fundamentals', issuer: 'Online course', issued: 'Nov 2024', focus: 'infrastructure', url: '/7610982_78249501732885139769.pdf' },
   { name: 'Network Technician Career Path Exam', issuer: 'Cisco Networking Academy', issued: 'Aug 2024', focus: 'infrastructure', url: '/Network_Technician_Career_Path_certificate_fattenacious2714-gmail-com_18e19c73-16d2-4eec-8a4f-82f5d8670225.pdf' },
-  { name: 'CCNA: Introduction to Networks', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_6ba1b7bd-d47f-4802-bab7-dafa4835dbf8.pdf' },
-  { name: 'CCNA: Switching, Routing, and Wireless Essentials', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_9208da13-ae3f-4118-9cce-a353c5a6e12f.pdf' },
-  { name: 'CCNA: Enterprise Networking, Security, and Automation', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_238752a0-0a26-46b9-b040-b280bcabc759.pdf' },
+  { name: 'CCNA: Introduction to Networks', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_6ba1b7bd-d47f-4802-bab7-dafa4835dbf8.pdf', featured: true },
+  { name: 'CCNA: Switching, Routing, and Wireless Essentials', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_9208da13-ae3f-4118-9cce-a353c5a6e12f.pdf', featured: true },
+  { name: 'CCNA: Enterprise Networking, Security, and Automation', issuer: 'University of Dar es Salaam / Cisco Networking Academy', issued: 'May 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_238752a0-0a26-46b9-b040-b280bcabc759.pdf', featured: true },
   { name: 'Networking Essentials', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Apr 2025', focus: 'infrastructure', url: '/Fatma_Nassib%20Abdallah_fattenacious2714%40gmail.com-2.pdf' },
-  { name: 'Introduction to Cybersecurity', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Dec 2024', focus: 'infrastructure', url: '/Introduction_to_Cybersecurity_certificate_fattenacious2714-gmail-com_6528634a-8c3c-4d68-b1ae-f6bd9b5d0b5d.pdf' },
   { name: 'Introduction to Cybersecurity', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Apr 2025', focus: 'infrastructure', url: '/Fatma_Nassib%20Abdallah_fattenacious2714%40gmail.com-1.pdf' },
   { name: 'Cybersecurity Essentials', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Apr 2025', focus: 'infrastructure', url: '/Fatma_Nassib%20Abdallah_fattenacious2714%40gmail.com.pdf' },
-  { name: 'Cyber Threat Management', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Feb 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_85e21252-507c-4ad8-97b6-5cb5c99c28a1.pdf' },
-  { name: 'Endpoint Security', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Jan 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_47fc762b-fe13-43d6-9315-365f09d9d05a.pdf' },
+  { name: 'Cyber Threat Management', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Feb 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_85e21252-507c-4ad8-97b6-5cb5c99c28a1.pdf', featured: true },
+  { name: 'Endpoint Security', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Jan 2025', focus: 'infrastructure', url: '/_certificate_fattenacious2714-gmail-com_47fc762b-fe13-43d6-9315-365f09d9d05a.pdf', featured: true },
   { name: 'Social Engineering Defense', issuer: 'CyberCode Security', issued: 'Dec 2025', focus: 'infrastructure', url: '/FATMA%20NASSIB%20ABDALLAH%20(copy%201).pdf' },
   { name: 'Digital Privacy and Security Culture', issuer: 'CyberCode Security', issued: 'Dec 2025', focus: 'infrastructure', url: '/FATMA%20NASSIB%20ABDALLAH.pdf' },
   { name: 'Red and Blue Teaming Strategies for Fortified Defense', issuer: 'CyberCode Africa', issued: 'May 2025', focus: 'infrastructure', url: '/WhatsApp%20Image%202025-07-08%20at%2010.52.44.jpeg' },
   { name: 'Data Analytics Essentials', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Jan 2025', focus: 'data', url: '/_certificate_fattenacious2714-gmail-com_7b0bba82-7067-4b4c-a030-4aa73c38d6e9.pdf' },
   { name: 'Introduction to Data Science', issuer: 'African Child Projects / Cisco Networking Academy', issued: 'Dec 2024', focus: 'data', url: '/Introduction_to_Data_Science_certificate_fattenacious2714-gmail-com_a8124faf-dd6c-4353-8204-0806dd4bb607.pdf' },
-  { name: 'DHIS2 Online Academy Certificate', issuer: 'DHIS2 Online Academy', issued: '2025', focus: 'engineering', url: '/hisp%20GEN-D001-en%20Certificate%20_%20DHIS2%20Online%20Academy.pdf' },
+  { name: 'DHIS2 Online Academy Certificate', issuer: 'DHIS2 Online Academy', issued: '2025', focus: 'engineering', url: '/hisp%20GEN-D001-en%20Certificate%20_%20DHIS2%20Online%20Academy.pdf', featured: true },
   { name: 'Technology Track Mentorship Program', issuer: 'STEMHER Network Tanzania', issued: '2025', focus: 'product', url: '/Fatma%20Abdallah.pdf' },
   { name: 'Diverse Grow Project Certificate of Attendance', issuer: 'YouthTeamUp', issued: 'Jul 2025', focus: 'product', url: '/4th%20SVE%20certificate_0092.pdf' },
   { name: 'YouthTeamUp Deep Virtual Exchange (DVE)', issuer: 'YouthTeamUp', issued: '2026', focus: 'product', url: '/DVE%2004%202026%20-%20Fatma.pdf' },
@@ -435,3 +416,11 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
 
 /** FormSubmit AJAX endpoint; first use requires confirming the activation email. */
 export const CONTACT_FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
+
+/** Headline numbers, computed from the lists above so they never drift. */
+export const STATS: readonly Stat[] = [
+  { value: '2026', label: 'Graduated, UDSM' },
+  { value: String(EXPERIENCE.length), label: 'Professional roles' },
+  { value: String(PROJECTS.length), label: 'Projects' },
+  { value: String(CERTIFICATIONS.length), label: 'Certificates' },
+];
