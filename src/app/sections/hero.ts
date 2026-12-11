@@ -1,25 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  OnInit,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
-import { HERO, IMAGES, NAV_ITEMS, PROFILE } from '../data/portfolio.data';
+import { HERO, IMAGES, PROFILE } from '../data/portfolio.data';
 import { Icon } from '../shared/icon';
 import { Magnetic } from '../shared/magnetic.directive';
 
 /**
- * Hero unified design.
- *
- * A portrait-led hero with scroll-driven parallax. The canvas panel sweeps up
- * over the photo as you scroll.
+ * Typographic hero: the name is set large across three lines and slides up out
+ * of a mask on load; the portrait sits in an arched frame with a slowly
+ * turning badge. A kanga-border strip closes the fold.
  */
 @Component({
   selector: 'app-hero',
@@ -28,214 +16,132 @@ import { Magnetic } from '../shared/magnetic.directive';
   template: `
     <section
       id="home"
-      class="relative"
-      [style.--p]="progress()"
-      [style.--headline-opacity]="contentOpacity()"
+      class="relative flex min-h-[100svh] flex-col overflow-hidden"
       aria-labelledby="hero-headline"
     >
-        <!--
-          Sticky stage. The section is taller than one screen (100svh + --pin), so
-          the photograph and copy stay fixed for an extra --pin of scroll while
-          the panel below sweeps up over them. This is what makes the exit
-          read as a deliberate transition rather than the page scrolling past.
-        -->
-        <div class="sticky top-0 h-[100svh] overflow-hidden">
-          <!--
-            Parallax, now on the pinned stage so it actually plays.
-            Mobile: the photo spans the copy width, so a large scale left the
-            portrait sliding under the headline. Zoom stays small (2%) and the
-            drift is upward only, away from where the text sits.
-            Desktop: the photo is offset right of the copy, so it can travel far
-            more. The drift is DOWNWARD and the scale is modest, because the panel
-            rises from the bottom: pulling the image down while zooming in keeps
-            the face in the open band above the panel's edge. A larger scale
-            pushed the chin down into the panel and sliced the face.
-          -->
-          <div class="absolute inset-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[68%] [transform:scale(calc(1+var(--p)*0.02))] md:[transform:translate3d(0,calc(var(--p)*4svh),0)_scale(calc(1+var(--p)*0.06))]">
+      <!-- Soft clay glow behind the portrait. -->
+      <div
+        class="pointer-events-none absolute -right-40 top-10 h-[640px] w-[640px] rounded-full bg-accent/10 blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <div
+        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-12 pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:pt-36"
+      >
+        <!-- Status + name -->
+        <div class="lg:col-span-7">
+          <p
+            class="rise-in mb-8 inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-[13px] text-muted"
+            style="--enter-delay: 80ms"
+          >
+            <span class="relative flex h-2 w-2" aria-hidden="true">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-accent"></span>
+            </span>
+            Available for graduate roles
+          </p>
+
+          <h1
+            id="hero-headline"
+            class="screamer [font-size:clamp(64px,9.6vw,152px)]"
+            [attr.aria-label]="profile.name"
+          >
+            <span class="line-mask" aria-hidden="true"><span style="--enter-delay: 150ms">Fatma</span></span>
+            <span class="line-mask lg:pl-[14%]" aria-hidden="true"><span style="--enter-delay: 260ms">Nassib</span></span>
+            <span class="line-mask" aria-hidden="true">
+              <span class="accent-italic" style="--enter-delay: 370ms">Abdallah.</span>
+            </span>
+          </h1>
+        </div>
+
+        <!-- Portrait -->
+        <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:col-span-5 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end lg:self-center">
+          <div class="arch settle-in relative aspect-[4/5] border border-line bg-surface" style="--enter-delay: 200ms">
             <img
               [src]="images.hero"
-              alt=""
-              aria-hidden="true"
-              class="settle-in h-full w-full object-cover object-[center_15%] md:object-[center_28%]"
+              alt="Portrait of Fatma Nassib Abdallah"
+              class="h-full w-full object-cover object-[center_18%]"
               fetchpriority="high"
             />
-            <div class="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
           </div>
 
+          <!-- Rotating badge -->
           <div
-            class="section-shell relative flex h-full flex-col justify-end pb-10 pt-[calc(4.5rem+2svh)] text-white lg:max-w-[58%] lg:justify-center lg:pb-10 lg:text-fg"
-            [style.opacity]="contentOpacity()"
-            [style.transform]="'translate3d(0,' + -progress() * 9 + 'rem,0)'"
-            [style.filter]="blurPx()"
+            class="rise-in absolute -bottom-6 -left-6 grid h-28 w-28 place-items-center rounded-full border border-line bg-canvas text-fg sm:-left-10 sm:h-32 sm:w-32"
+            style="--enter-delay: 700ms"
+            aria-hidden="true"
           >
-            <!-- The introduction arrives in sequence (see rise-in). -->
-            <h1
-              id="hero-headline"
-              class="screamer rise-in mb-4 text-white [font-size:clamp(30px,min(9vw,7svh),120px)] md:mb-6 lg:text-fg"
-              style="--enter-delay: 120ms"
-            >
-              {{ hero.greeting }}
-            </h1>
-
-            <p
-              class="rise-in mb-6 text-caption leading-snug text-white/90 md:text-body md:text-body-lg lg:text-muted"
-              style="--enter-delay: 260ms"
-            >
-              {{ hero.roles }}
-            </p>
-
-            <div class="flex flex-col gap-6">
-              <div class="max-w-xl">
-                <p
-                  class="rise-in max-w-lg text-caption leading-snug text-white/90 md:text-body lg:text-muted"
-                  style="--enter-delay: 380ms"
-                >
-                  {{ hero.bio }}
-                </p>
-                <div class="rise-in mt-5 flex flex-wrap gap-3 md:mt-6" style="--enter-delay: 500ms">
-                  <a
-                    href="#about"
-                    appMagnetic
-                    [magneticStrength]="5"
-                    class="btn btn-cream group/cta px-5 py-3 text-caption md:text-body"
-                  >
-                    See more
-                    <app-icon name="arrow-down" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-y-0.5" />
-                  </a>
-                  <button
-                    type="button"
-                    appMagnetic
-                    [magneticStrength]="4"
-                    class="btn btn-glass px-5 py-3 text-caption md:text-body"
-                    (click)="cvRequested.emit()"
-                    [attr.aria-disabled]="!hasCv"
-                    [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
-                  >
-                    Download CV
-                    <app-icon name="download" sizeClass="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-            </div>
+            <svg viewBox="0 0 200 200" class="absolute inset-0 h-full w-full animate-spin-slow">
+              <defs>
+                <path id="badge-circle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+              </defs>
+              <text class="mono" font-size="15" fill="currentColor" letter-spacing="2">
+                <textPath href="#badge-circle" textLength="462">SOFTWARE ✦ SECURITY ✦ NETWORKS ✦ DATA ✦</textPath>
+              </text>
+            </svg>
+            <span class="screamer text-4xl italic text-accent">fn</span>
           </div>
+
+          <p class="mono mt-4 text-right text-[11px] uppercase text-muted-soft">
+            B.Sc. Computer Science · UDSM ’26
+          </p>
         </div>
 
-        <!--
-          The pin runway: empty space after the sticky stage, which is what keeps
-          the hero on screen for 55svh of scroll.
-        -->
-        <div class="pointer-events-none h-[55svh]" aria-hidden="true"></div>
-
-        <!--
-          The panel rises inside the pinned stage: it starts a screen below the
-          fold and rides up to the bottom edge as progress goes 0 -> 1, covering
-          the photograph. It has to live inside the sticky element. As a
-          sibling it could never overlap the pinned photo, which is why an
-          earlier version sat off-screen for the whole handover.
-        -->
-        <div
-          class="canvas-panel pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-canvas"
-          [style.transform]="panelTransform()"
-        >
-          <!--
-            The panel's body. A hairline at the top edge is what makes it read as
-            a surface sweeping over the photo rather than a card floating on it.
-          -->
-          <!-- Location lives here only; repeating it in the row above was duplication. -->
-          <div class="section-shell flex flex-wrap items-center justify-between gap-4 border-t border-line-strong pb-8 pt-4 md:!pl-32">
-            <p class="eyebrow text-muted-soft">{{ profile.location }}</p>
-            <a
-              href="#about"
-              class="pointer-events-auto eyebrow group inline-flex items-center gap-2 text-fg transition-colors hover:text-accent"
-            >
-              Continue to the work
-              <app-icon name="arrow-down" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+        <!-- Roles, bio, actions -->
+        <div class="flex flex-col gap-6 lg:col-span-7 lg:self-end">
+          <p
+            class="rise-in max-w-xl font-display text-[clamp(22px,2.4vw,30px)] leading-tight text-fg"
+            style="--enter-delay: 480ms"
+          >
+            {{ hero.roles }}
+          </p>
+          <p class="rise-in max-w-lg leading-relaxed text-muted" style="--enter-delay: 560ms">
+            {{ hero.bio }}
+          </p>
+          <div class="rise-in flex flex-wrap gap-3" style="--enter-delay: 640ms">
+            <a href="#projects" appMagnetic [magneticStrength]="5" class="btn btn-filled group/cta">
+              View my work
+              <app-icon
+                name="arrow-down"
+                sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-y-0.5"
+              />
             </a>
+            <button
+              type="button"
+              appMagnetic
+              [magneticStrength]="4"
+              class="btn btn-ghost"
+              (click)="cvRequested.emit()"
+              [attr.aria-disabled]="!hasCv"
+              [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
+            >
+              Download CV
+              <app-icon name="download" sizeClass="h-4 w-4" />
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+
+      <!-- Closing strip -->
+      <div class="section-shell relative mx-auto w-full max-w-7xl pb-6">
+        <span class="kanga mb-4 text-accent/60" aria-hidden="true"></span>
+        <div class="mono flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase text-muted-soft">
+          <span>{{ profile.location }}</span>
+          <span class="hidden sm:inline">6.7924° S, 39.2083° E</span>
+          <a href="#about" class="group inline-flex items-center gap-2 text-fg transition-colors hover:text-accent">
+            Scroll
+            <app-icon name="arrow-down" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+          </a>
+        </div>
+      </div>
+    </section>
   `,
 })
-export class Hero implements OnInit, OnDestroy {
-  private readonly document = inject(DOCUMENT);
-
-  /** Active theme; drives which hero is rendered. */
-  readonly theme = input<'light' | 'dark'>('light');
-
+export class Hero {
   protected readonly hero = HERO;
   protected readonly images = IMAGES;
-  protected readonly navItems = NAV_ITEMS;
   protected readonly profile = PROFILE;
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
 
-  /** 0 at the top of the hero; 1 when the pinned stage has fully handed over. */
-  protected readonly progress = signal(0);
-
-  /**
-   * The copy holds at full strength for the first half of the pinned scroll and
-   * only then begins to leave.
-   *
-   * The fade has to finish BEFORE the panel arrives, or the two fight: the text
-   * dies while the panel is still empty, and you are left staring at a dim hero
-   * with a stray hairline at the bottom (exactly what scroll ~280 used to show).
-   * Timing below: copy leaves over 0.50 to 0.88, panel arrives over 0.45 to 1.0.
-   */
-  protected readonly contentOpacity = computed(() => {
-    const p = this.progress();
-    return Math.max(0, 1 - Math.max(0, p - 0.5) / 0.32);
-  });
-
-  /** Copy defocuses as it leaves, so the handover feels like depth, not a cut. */
-  protected readonly blurPx = computed(() => {
-    const leaving = Math.max(0, this.progress() - 0.5) / 0.5;
-    return `blur(${(Math.min(1, leaving) * 5).toFixed(2)}px)`;
-  });
-
-  /**
-   * The panel's travel, in % of its own height.
-   *
-   * Delayed so the panel starts rising only once the copy has begun to clear,
-   * then eased out (fast off the mark, gentle landing) so it reads as a surface
-   * being laid down over the photo rather than a late cut.
-   */
-  protected readonly panelTransform = computed(() => {
-    const p = this.progress();
-    const local = Math.min(1, Math.max(0, (p - 0.45) / 0.55));
-    const travelled = 1 - Math.pow(1 - local, 2.2);
-    return `translate3d(0, ${((1 - travelled) * 130).toFixed(2)}%, 0)`;
-  });
-
   readonly cvRequested = output<void>();
-
-  private frame?: number;
-
-  ngOnInit(): void {
-    this.document.defaultView?.addEventListener('scroll', this.onScroll, { passive: true });
-    this.onScroll();
-  }
-
-  ngOnDestroy(): void {
-    this.document.defaultView?.removeEventListener('scroll', this.onScroll);
-    if (this.frame !== undefined) {
-      cancelAnimationFrame(this.frame);
-    }
-  }
-
-  private onScroll = (): void => {
-    if (this.frame !== undefined) {
-      return;
-    }
-    this.frame = requestAnimationFrame(() => {
-      this.frame = undefined;
-      const view = this.document.defaultView;
-      if (!view) {
-        return;
-      }
-      // Scroll distance over which the stage stays pinned, in px. Must match
-      // `--pin` on the sticky element (55svh) for the handover to line up.
-      const span = Math.max(1, view.innerHeight * 0.55);
-      this.progress.set(Math.min(1, Math.max(0, view.scrollY / span)));
-    });
-  };
 }

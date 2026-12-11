@@ -3,12 +3,11 @@ import {
   Component,
   OnDestroy,
   OnInit,
-  computed,
   inject,
   signal,
 } from '@angular/core';
 
-import { IMAGES, NAV_ITEMS, PROFILE } from './data/portfolio.data';
+import { NAV_ITEMS, PROFILE } from './data/portfolio.data';
 import { Icon } from './shared/icon';
 import { ThemeService } from './shared/theme.service';
 import { ThemeToggle } from './shared/theme-toggle';
@@ -43,40 +42,53 @@ import { Skills } from './sections/skills';
   template: `
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-[20px] focus:bg-hillside-ink focus:px-5 focus:py-3 focus:text-caption focus:font-medium focus:text-meadow-cream"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-full focus:bg-fg focus:px-5 focus:py-3 focus:text-caption focus:font-medium focus:text-canvas"
     >
       Skip to content
     </a>
 
-    <!-- Top bar: hamburger left, wordmark center, ghost CTA right. Floats on the photo. -->
     <header
-      class="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-      [class.text-white]="!pastHero()"
-      [class.text-fg]="pastHero()"
-      [class.bg-canvas!]="pastHero()"
-      [style.display]="showsTopBar() ? null : 'none'"
+      class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500"
+      [class.border-b]="scrolledPast()"
+      [class.border-line-soft]="scrolledPast()"
+      [class.bg-canvas/80]="scrolledPast() && !menuOpen()"
+      [class.backdrop-blur-xl]="scrolledPast()"
       (keydown.escape)="menuOpen.set(false)"
     >
-      <div class="section-shell flex items-center justify-between gap-2 py-4 sm:gap-4">
-        <button
-          type="button"
-          class="grid h-11 w-11 shrink-0 place-items-center rounded-[20px] border-current transition hover:opacity-70"
-          [attr.aria-expanded]="menuOpen()"
-          aria-controls="site-menu"
-          aria-label="Toggle navigation"
-          (click)="menuOpen.set(!menuOpen())"
-        >
-          <app-icon [name]="menuOpen() ? 'close' : 'menu'" sizeClass="h-5 w-5" />
-        </button>
-
+      <div class="section-shell mx-auto flex max-w-7xl items-center justify-between gap-4 py-4">
         <a
           href="#home"
           (click)="scrollTo('home', $event)"
-          class="screamer shrink-0 whitespace-nowrap text-[clamp(1rem,5.4vw,1.375rem)]"
+          class="group flex items-center gap-3"
           aria-label="Fatma Nassib Abdallah, back to top"
         >
-          {{ name }}
+          <span
+            class="arch grid h-10 w-9 place-items-center bg-fg font-display text-xl italic leading-none text-canvas transition-colors duration-300 group-hover:bg-accent"
+            aria-hidden="true"
+          >fn</span>
+          <span class="hidden leading-tight sm:block">
+            <span class="block font-display text-lg">{{ name }}</span>
+            <span class="mono block text-[10px] uppercase text-muted-soft">Software · Security · Networks</span>
+          </span>
         </a>
+
+        <nav aria-label="Primary" class="hidden xl:block">
+          <ul class="flex items-center gap-0.5 rounded-full border border-line-soft bg-canvas/60 p-1 backdrop-blur">
+            @for (item of sectionLinks; track item.id) {
+              <li>
+                <a
+                  [attr.href]="'#' + item.id"
+                  (click)="scrollTo(item.id, $event)"
+                  class="nav-link"
+                  [class.is-active]="activeSection() === item.id"
+                  [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+                >
+                  <span class="nav-index">{{ pad($index + 1) }}</span>{{ item.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
 
         <div class="flex items-center gap-2">
           <app-theme-toggle />
@@ -85,115 +97,47 @@ import { Skills } from './sections/skills';
             appMagnetic
             [magneticStrength]="4"
             (click)="scrollTo('contact', $event)"
-            class="btn btn-ghost hidden px-5 py-2.5 text-caption sm:inline-flex"
+            class="btn btn-filled hidden px-5 py-2.5 text-caption sm:inline-flex"
           >
-            Get in touch
+            Let’s talk
             <app-icon name="arrow-up-right" sizeClass="h-4 w-4" />
           </a>
+          <button
+            type="button"
+            class="grid h-11 w-11 place-items-center rounded-full border border-line text-fg transition hover:border-fg xl:hidden"
+            [attr.aria-expanded]="menuOpen()"
+            aria-controls="site-menu"
+            aria-label="Toggle navigation"
+            (click)="menuOpen.set(!menuOpen())"
+          >
+            <app-icon [name]="menuOpen() ? 'close' : 'menu'" sizeClass="h-5 w-5" />
+          </button>
         </div>
       </div>
 
       @if (menuOpen()) {
-        <div id="site-menu" class="border-t border-current/20 bg-canvas text-fg">
-          <nav aria-label="Primary" class="section-shell grid py-3">
-            @for (item of navItems; track item.id) {
+        <div id="site-menu" class="h-[calc(100svh-4.75rem)] overflow-y-auto border-t border-line-soft bg-canvas xl:hidden">
+          <nav aria-label="Mobile" class="section-shell mx-auto flex max-w-7xl flex-col py-6">
+            @for (item of sectionLinks; track item.id) {
               <a
                 [attr.href]="'#' + item.id"
                 (click)="scrollTo(item.id, $event)"
-                class="screamer size-heading-sm flex items-baseline justify-between border-b border-line/15 py-2 transition hover:pl-2"
+                class="rise-in flex items-baseline gap-4 border-b border-line-soft py-3 transition-colors hover:text-accent"
+                [style.--enter-delay]="$index * 45 + 'ms'"
                 [class.text-accent]="activeSection() === item.id"
               >
-                {{ item.label }}
-                <span class="font-grotesk text-caption font-medium normal-case">
-                  {{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}
-                </span>
+                <span class="mono text-xs text-accent">{{ pad($index + 1) }}</span>
+                <span class="screamer text-[clamp(36px,9vw,56px)]">{{ item.label }}</span>
               </a>
             }
+            <span class="kanga mt-8 text-accent/50" aria-hidden="true"></span>
           </nav>
         </div>
       }
     </header>
 
-    <!--
-      Side navigation panel.
-      Dark theme: the original floating glass rail, on every screen size.
-      Cream theme: the same rail, restyled as an outlined cream card, so it is
-      never lost behind the light canvas. Hidden on phones, where the cream
-      top bar above takes over instead.
-    -->
-    <header
-      class="side-rail fixed inset-x-3 top-3 z-50 px-3 py-2 md:inset-x-auto md:left-5 md:top-1/2 md:-translate-y-1/2 md:px-3 md:py-5"
-      [style.display]="showsTopBar() ? 'none' : null"
-      (keydown.escape)="menuOpen.set(false)"
-    >
-      <nav class="flex items-center justify-between gap-2 md:flex-col md:items-center" aria-label="Primary">
-        <div class="flex items-center gap-2 md:mb-4 md:flex-col">
-          <a
-            href="#home"
-            aria-label="Fatma Nassib Abdallah, back to top"
-            (click)="scrollTo('home', $event)"
-            class="side-avatar grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full md:h-12 md:w-12"
-          >
-            <img [src]="images.avatar" alt="" class="h-full w-full object-cover" />
-          </a>
-          <app-theme-toggle [styled]="themes.isDark()" />
-        </div>
-
-        <!-- Desktop links -->
-        <ul class="hidden gap-1 md:flex md:flex-col md:items-center">
-          @for (item of navItems; track item.id) {
-            <li>
-              <a
-                [attr.href]="'#' + item.id"
-                (click)="scrollTo(item.id, $event)"
-                class="side-link"
-                [class.is-active]="activeSection() === item.id"
-              >
-                {{ item.label }}
-                @if (activeSection() === item.id) {
-                  <app-icon
-                    name="circle-dot"
-                    sizeClass="absolute -bottom-1 left-1/2 h-3.5 w-3.5 -translate-x-1/2"
-                  />
-                }
-              </a>
-            </li>
-          }
-        </ul>
-
-        <!-- Mobile menu -->
-        <button
-          type="button"
-          class="side-menu-button grid h-9 w-9 place-items-center rounded-lg md:hidden"
-          [attr.aria-expanded]="menuOpen()"
-          aria-controls="mobile-menu"
-          aria-label="Toggle navigation"
-          (click)="menuOpen.set(!menuOpen())"
-        >
-          <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
-        </button>
-      </nav>
-
-      @if (menuOpen()) {
-        <ul id="mobile-menu" class="side-mobile-menu mt-2 grid grid-cols-2 gap-1 pt-2 md:hidden">
-          @for (item of navItems; track item.id) {
-            <li>
-              <a
-                [attr.href]="'#' + item.id"
-                (click)="scrollTo(item.id, $event)"
-                class="side-mobile-link block rounded-lg px-3 py-2 text-xs uppercase tracking-wide transition"
-                [class.is-active]="activeSection() === item.id"
-              >
-                {{ item.label }}
-              </a>
-            </li>
-          }
-        </ul>
-      }
-    </header>
-
-    <main id="main" class="bg-canvas text-fg" [class.md:pl-28]="!showsTopBar()">
-      <app-hero appReveal [theme]="themes.theme()" (cvRequested)="onCvRequested()" />
+    <main id="main" class="bg-canvas text-fg">
+      <app-hero (cvRequested)="onCvRequested()" />
       <app-about appReveal />
       <app-skills appReveal />
       <app-experience appReveal />
@@ -201,19 +145,24 @@ import { Skills } from './sections/skills';
       <app-certifications appReveal (certificateOpened)="onCertificateOpened($event.name)" />
       <app-interests appReveal />
       <app-contact appReveal />
-
-      <footer class="section-shell border-t border-line py-8 text-center text-xs text-fg/60">
-        <p class="mb-2 text-sm font-medium">{{ name }}</p>
-      </footer>
     </main>
+
+    <footer class="section-shell mx-auto max-w-7xl pb-10 pt-4">
+      <span class="kanga mb-10 text-accent/50" aria-hidden="true"></span>
+      <p class="screamer select-none text-center text-[clamp(44px,10.5vw,168px)] leading-none text-fg/90" aria-hidden="true">
+        Fatma <span class="accent-italic">Nassib</span> Abdallah
+      </p>
+      <div class="mono mt-10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase text-muted-soft">
+        <span>© {{ year }} {{ name }}</span>
+        <span>Built with Angular &amp; Tailwind · Dar es Salaam</span>
+        <a href="#home" (click)="scrollTo('home', $event)" class="link-draw text-fg">Back to top ↑</a>
+      </div>
+    </footer>
 
     <!-- Toast -->
     <div class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
       @if (toast()) {
-        <div
-          class="rise-in rounded-[20px] border-fg bg-fg px-5 py-2.5 text-body text-canvas"
-          role="status"
-        >
+        <div class="rise-in rounded-full bg-fg px-5 py-2.5 text-body text-canvas" role="status">
           {{ toast() }}
         </div>
       }
@@ -224,25 +173,21 @@ export class App implements OnInit, OnDestroy {
   protected readonly themes = inject(ThemeService);
   protected readonly navItems = NAV_ITEMS;
   protected readonly name = PROFILE.name;
-  protected readonly images = IMAGES;
   protected readonly menuOpen = signal(false);
   protected readonly activeSection = signal('home');
   protected readonly toast = signal('');
-  protected readonly scrolled = signal(0);
-  private readonly viewportWidth = signal(1024);
+  protected readonly scrolledPast = signal(false);
+  protected readonly year = new Date().getFullYear();
+  /** Home is reached through the monogram, so the bar lists the sections only. */
+  protected readonly sectionLinks = NAV_ITEMS.filter((item) => item.id !== 'home');
 
-  /** Cream top bar flips to ink once the cream panel has finished covering the photo. */
-  protected readonly pastHero = computed(() => this.scrolled() > 0.86);
-
-  /** Phones use the cream top bar; everything wider uses the side rail. */
-  protected readonly showsTopBar = computed(
-    () => this.viewportWidth() < 768,
-  );
+  protected pad(n: number): string {
+    return n < 10 ? '0' + n : String(n);
+  }
 
   private toastTimer?: ReturnType<typeof setTimeout>;
   private scrollHandler?: () => void;
   private scrollFrame?: number;
-  private resizeHandler?: () => void;
 
   ngOnInit(): void {
     this.scrollHandler = () => {
@@ -251,23 +196,17 @@ export class App implements OnInit, OnDestroy {
       }
       this.scrollFrame = requestAnimationFrame(() => {
         this.scrollFrame = undefined;
-        this.scrolled.set(window.scrollY / Math.max(1, window.innerHeight));
+        this.scrolledPast.set(window.scrollY > 24);
         this.updateActiveSection();
       });
     };
     window.addEventListener('scroll', this.scrollHandler, { passive: true });
-    this.resizeHandler = () => this.viewportWidth.set(window.innerWidth);
-    this.resizeHandler();
-    window.addEventListener('resize', this.resizeHandler, { passive: true });
     this.updateActiveSection();
   }
 
   ngOnDestroy(): void {
     if (this.scrollHandler) {
       window.removeEventListener('scroll', this.scrollHandler);
-    }
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
     }
     if (this.scrollFrame !== undefined) {
       cancelAnimationFrame(this.scrollFrame);
@@ -282,7 +221,7 @@ export class App implements OnInit, OnDestroy {
     if (!target) {
       return;
     }
-    const top = target.getBoundingClientRect().top + window.scrollY - 72;
+    const top = id === 'home' ? 0 : target.getBoundingClientRect().top + window.scrollY - 72;
     window.scrollTo({ top, behavior: 'smooth' });
   }
 

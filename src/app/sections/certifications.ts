@@ -15,14 +15,17 @@ import { Stagger } from '../shared/stagger.directive';
       id="certifications"
       class="page-section scroll-mt-24"
     >
-      <app-section-heading text="Certifications" index="05" subtitle="Certifications and training." />
+      <app-section-heading text="Certified &" accent="trained" index="05" eyebrow="Certificates" subtitle="Networking, security, data and health-information training, with the certificates to open." />
 
       <div appStagger [staggerGap]="60" [staggerMax]="420" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @for (cert of visible(); track cert.name) {
           <article appSpotlight class="card-outline group flex flex-col p-6">
-            <h3 class="text-base font-semibold leading-snug text-fg">{{ cert.name }}</h3>
+            <div class="flex items-center justify-between gap-4">
+              <span class="mono text-[11px] uppercase text-accent">{{ cert.issued }}</span>
+              <span class="mono text-[10px] uppercase text-muted-soft">{{ focusLabel[cert.focus] }}</span>
+            </div>
+            <h3 class="mt-5 text-[26px] leading-[1.1]">{{ cert.name }}</h3>
             <p class="mt-2 text-sm text-muted">{{ cert.issuer }}</p>
-            <p class="mt-1 text-xs uppercase tracking-[0.14em] text-muted-soft">Issued {{ cert.issued }}</p>
 
             @if (cert.url) {
               <a
@@ -30,9 +33,9 @@ import { Stagger } from '../shared/stagger.directive';
                 target="_blank"
                 rel="noopener noreferrer"
                 (click)="certificateOpened.emit(cert)"
-                class="mt-auto inline-block pt-4 text-sm font-medium text-accent transition-colors hover:text-fg"
+                class="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-fg transition-colors hover:text-accent"
               >
-                View Certificate
+                View certificate <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>
             } @else {
@@ -46,7 +49,7 @@ import { Stagger } from '../shared/stagger.directive';
         <div class="mt-8 flex justify-center">
           <button
             type="button"
-            class="rounded-[20px] border border-line-strong px-5 py-2.5 text-sm text-fg transition-[background-color,color,transform] duration-200 hover:bg-fg hover:text-canvas active:scale-[0.97]"
+            class="rounded-full border border-line-strong px-5 py-2.5 text-sm text-fg transition-[background-color,color,transform] duration-200 hover:bg-fg hover:text-canvas active:scale-[0.97]"
             [attr.aria-expanded]="showAll()"
             (click)="toggle()"
           >
@@ -61,6 +64,12 @@ export class Certifications {
   private readonly document = inject(DOCUMENT);
 
   protected readonly certifications = CERTIFICATIONS;
+  protected readonly focusLabel: Record<Certification['focus'], string> = {
+    engineering: 'Engineering',
+    data: 'Data',
+    infrastructure: 'Networks & security',
+    product: 'Leadership',
+  };
   protected readonly showAll = signal(false);
 
   /** Featured certificates first; the rest appear after "Show all". */

@@ -53,7 +53,7 @@ export class ThemeService {
     root.style.colorScheme = theme;
 
     const meta = this.document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute('content', theme === 'dark' ? '#0a0f1a' : '#f7f4e8');
+    meta?.setAttribute('content', theme === 'dark' ? '#0d1122' : '#f5f0e6');
 
     try {
       this.document.defaultView?.localStorage.setItem(STORAGE_KEY, theme);

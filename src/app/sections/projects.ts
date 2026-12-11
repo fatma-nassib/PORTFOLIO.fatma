@@ -33,7 +33,7 @@ type ProjectFilter = ProjectCategory | 'all';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="projects" class="page-section scroll-mt-24">
-      <app-section-heading text="Projects" index="04" subtitle="Selected work across software, data, and IT." />
+      <app-section-heading text="Selected" accent="work" index="04" eyebrow="Projects" subtitle="Software, data and systems work, from a final-year platform to tools used in health reporting." />
 
       <div class="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Project categories">
         @for (filter of filters; track filter.value) {
@@ -42,11 +42,11 @@ type ProjectFilter = ProjectCategory | 'all';
             role="tab"
             [attr.aria-selected]="activeFilter() === filter.value"
             (click)="activeFilter.set(filter.value)"
-            class="rounded-[20px] border px-4 py-2 text-sm transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out-quart)] active:scale-[0.97]"
+            class="rounded-full border px-4 py-2 text-sm transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out-quart)] active:scale-[0.97]"
             [class]="
               activeFilter() === filter.value
                 ? 'border-fg bg-fg text-canvas'
-                : 'border-line-soft text-muted hover:border-line-strong hover:text-fg'
+                : 'border-line text-muted hover:border-line-strong hover:text-fg'
             "
           >
             {{ filter.label }}
@@ -72,15 +72,15 @@ type ProjectFilter = ProjectCategory | 'all';
             @let cover = project.images?.[0];
             <article
               appSpotlight
-              class="group relative grid gap-8 rounded-3xl border border-line-strong p-6 sm:p-8 md:col-span-2 lg:gap-12 lg:p-10"
+              class="group relative grid gap-8 rounded-[28px] border border-line bg-surface/50 p-6 sm:p-8 md:col-span-2 lg:gap-12 lg:p-10"
               [class]="cover ? 'lg:grid-cols-[1fr_1.2fr]' : 'lg:grid-cols-[1.15fr_1fr]'"
             >
               <div class="flex flex-col">
-                <span class="w-fit rounded-full bg-fg px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-canvas">
+                <span class="mono w-fit rounded-full bg-accent px-3 py-1 text-[10px] uppercase text-canvas">
                   Featured project
                 </span>
-                <h3 class="mt-5 font-display text-4xl leading-none text-fg sm:text-5xl">{{ project.title }}</h3>
-                <p class="mt-3 text-[11px] uppercase tracking-[0.14em] text-accent">{{ project.subtitle }}</p>
+                <h3 class="mt-5 text-5xl leading-none sm:text-6xl">{{ project.title }}</h3>
+                <p class="mono mt-3 text-[11px] uppercase text-accent">{{ project.subtitle }}</p>
                 <p class="mt-5 max-w-prose text-base leading-relaxed text-muted">{{ project.description }}</p>
 
                 @if (cover && project.parts?.length) {
@@ -147,7 +147,7 @@ type ProjectFilter = ProjectCategory | 'all';
           } @else {
             <article
               appSpotlight
-              class="group relative flex flex-col overflow-hidden rounded-2xl border border-line-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_24px_48px_-36px_rgba(0,0,0,0.5)]"
+              class="group relative flex flex-col overflow-hidden rounded-[24px] border border-line bg-surface/30 transition-all duration-500 hover:-translate-y-1 hover:border-accent hover:bg-surface/70"
             >
               <!-- Media: a screenshot (click to enlarge) or a typographic stand-in. -->
               <div class="relative aspect-[16/10] overflow-hidden border-b border-line-soft bg-surface">
@@ -199,8 +199,8 @@ type ProjectFilter = ProjectCategory | 'all';
               </div>
 
               <div class="flex flex-1 flex-col p-6">
-                <h3 class="font-display text-2xl leading-tight text-fg">{{ project.title }}</h3>
-                <p class="mt-1.5 text-[11px] uppercase tracking-[0.12em] text-accent/90">{{ project.subtitle }}</p>
+                <h3 class="text-3xl leading-tight">{{ project.title }}</h3>
+                <p class="mono mt-1.5 text-[11px] uppercase text-accent">{{ project.subtitle }}</p>
                 <p class="mt-4 text-sm leading-relaxed text-muted">{{ project.description }}</p>
 
                 <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
