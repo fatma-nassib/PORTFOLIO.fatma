@@ -1336,3 +1336,40 @@ html.is-intro .unveil-up {
   60% { transform: rotate(5deg); }
   80% { transform: rotate(0); }
 }
+
+/* ==================================================================
+   Skills: "used in" pop-overs and row icon tricks.
+   ================================================================== */
+.skill-pop {
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: bottom left;
+  transition:
+    opacity 200ms ease,
+    transform 300ms var(--ease-out-quart);
+}
+
+/* Little tail under the bubble. */
+.skill-pop::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.skill-tag:hover .skill-pop,
+.skill-tag:focus-visible .skill-pop,
+.skill-tag:focus .skill-pop {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-row:hover .row-wiggle { animation: wiggle 500ms ease-in-out; }
+  .skill-row:hover .row-pulse { animation: tile-pulse 900ms ease-in-out; }
+  .skill-row:hover .row-stack { animation: tile-stack 700ms var(--ease-out-quart); }
+}

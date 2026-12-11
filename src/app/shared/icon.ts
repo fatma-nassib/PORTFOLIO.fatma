@@ -58,6 +58,7 @@ import {
   LucideMedal,
   LucideCrown,
   LucideBadgeCheck,
+  LucideMonitor,
 } from '@lucide/angular';
 
 export type IconName =
@@ -120,7 +121,8 @@ export type IconName =
   | 'trophy'
   | 'medal'
   | 'crown'
-  | 'badge-check';
+  | 'badge-check'
+  | 'monitor';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -187,6 +189,7 @@ export type IconName =
     LucideMedal,
     LucideCrown,
     LucideBadgeCheck,
+    LucideMonitor,
   ],
   template: `
     @switch (name()) {
@@ -381,6 +384,9 @@ export type IconName =
       }
       @case ('badge-check') {
         <svg lucideBadgeCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('monitor') {
+        <svg lucideMonitor [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,
