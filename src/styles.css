@@ -1375,7 +1375,7 @@ html.is-intro .unveil-up {
 }
 
 /* ==================================================================
-   About: bobbing stickers, highlighter keywords, waving hand.
+   About: highlighter keywords, waving hand.
    ================================================================== */
 .marker {
   background-image: linear-gradient(
@@ -1397,14 +1397,6 @@ html.is-intro .unveil-up {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sticker {
-    animation: sticker-bob 4.8s ease-in-out infinite;
-  }
-
-  .about-photo:hover .sticker {
-    animation-play-state: paused;
-  }
-
   .group\/hi:hover .wave-hand {
     animation: chip-wave 1s ease-in-out;
     transform-origin: 70% 80%;
@@ -1421,11 +1413,6 @@ html.is-intro .unveil-up {
       animation: none;
     }
   }
-}
-
-@keyframes sticker-bob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-8px) rotate(2deg); }
 }
 
 @keyframes marker-draw {

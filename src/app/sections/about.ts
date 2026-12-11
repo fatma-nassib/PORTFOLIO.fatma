@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 import { ABOUT_TEXT, IMAGES } from '../data/portfolio.data';
-import { Icon, type IconName } from '../shared/icon';
+import { Icon } from '../shared/icon';
 import { SectionHeading } from '../shared/section-heading';
 
 /** First sentence becomes the pull quote; the rest is body copy. */
@@ -52,19 +52,6 @@ function segment(text: string): Segment[] {
             </div>
           </div>
 
-          <!-- Stickers. -->
-          @for (sticker of stickers; track sticker.text) {
-            <span
-              class="sticker mono absolute z-10 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-canvas py-1.5 pl-1.5 pr-3 text-[10px] uppercase text-fg shadow-[0_12px_30px_-16px_rgb(20_26_51/0.5)]"
-              [class]="sticker.place"
-              [style.animation-delay]="sticker.delay"
-            >
-              <span class="grid h-6 w-6 place-items-center rounded-full bg-accent text-canvas">
-                <app-icon [name]="sticker.icon" sizeClass="h-3.5 w-3.5" />
-              </span>
-              {{ sticker.text }}
-            </span>
-          }
         </div>
 
         <div class="flex flex-col gap-8 lg:col-span-7 lg:self-center">
@@ -107,9 +94,4 @@ export class About {
   /** Asks the shell to scroll to a section, so the fixed header offset is respected. */
   readonly jump = output<{ id: string; event: Event }>();
 
-  protected readonly stickers: readonly { text: string; icon: IconName; place: string; delay: string }[] = [
-    { text: 'UDSM, Class of 2026', icon: 'graduation-cap', place: 'right-2 top-[12%] sm:-right-8', delay: '0s' },
-    { text: 'Dar es Salaam', icon: 'map-pin', place: 'left-2 top-[48%] sm:-left-8', delay: '-1.2s' },
-    { text: 'Flutter + Angular', icon: 'code', place: 'right-2 bottom-[10%] sm:-right-6', delay: '-2.4s' },
-  ];
 }
