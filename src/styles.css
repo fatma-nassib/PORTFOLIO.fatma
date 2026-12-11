@@ -1430,3 +1430,57 @@ html.is-intro .unveil-up {
   left: auto;
   right: 16px;
 }
+
+/* ==================================================================
+   Hero: waving hello, letters that lift under the pointer, typewriter
+   caret, nudging arrow and a scroll cue.
+   ================================================================== */
+.hero-letter {
+  display: inline-block;
+  transition:
+    transform 400ms var(--ease-out-quart),
+    color 300ms ease;
+}
+
+.hero-letter:hover {
+  transform: translateY(-8%) rotate(-3deg);
+  color: var(--color-accent);
+}
+
+.type-caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hello-wave {
+    transform-origin: 70% 80%;
+    animation: chip-wave 1.2s ease-in-out 1.2s 2, chip-wave 1.2s ease-in-out 9s infinite;
+  }
+
+  .nudge-down {
+    animation: nudge-down 2.4s var(--ease-out-quart) 2s infinite;
+  }
+
+  .scroll-dot {
+    animation: scroll-dot 1.8s var(--ease-out-quart) infinite;
+  }
+}
+
+@keyframes nudge-down {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(4px); }
+}
+
+@keyframes scroll-dot {
+  0% { opacity: 0; transform: translate(-50%, 0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-caret { animation: none; }
+}

@@ -138,7 +138,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const HERO = {
   greeting: "I'm Fatma Nassib Abdallah.",
   roles: 'Web and mobile development, cybersecurity, and networking.',
-  bio: 'I have worked on web and mobile applications, including Angular modules for a national health information system, backend services, and admin dashboards.',
+  /** Typed one after another in the hero: "I build …". */
+  builds: ['web apps', 'mobile apps', 'secure networks', 'tools that catch mistakes'],
+  bio: 'A Computer Science graduate from Dar es Salaam who enjoys tidy code, clear screens and the moment a stubborn bug finally makes sense. Have a look around, I made it for you.',
   /** Light-theme hero: stamped headline broken into fixed lines. */
   headline: ['Building', 'software', 'that carries'],
   headlineTail: 'weight.',
