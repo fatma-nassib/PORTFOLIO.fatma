@@ -145,7 +145,13 @@ export const HERO = {
 } as const;
 
 export const ABOUT_TEXT =
-  'I am a Computer Science graduate from the University of Dar es Salaam (2026). I like work where the details matter. On Rishfy, our final year ride-sharing platform, I owned the Flutter app and built the service that tells passengers and drivers what is happening with their trip. At DHIS2 I built a tool that finds errors in health records before they reach a report. I have also kept a department network running at the Tanzania Revenue Authority, tested software against its requirements, and mentored students who are just starting in tech.';
+  'I’m Fatma, a 2026 Computer Science graduate from the University of Dar es Salaam who loves building things people actually use. ' +
+  'I care about the small details: a button that is easy to find, a mistake caught before it reaches a report. ' +
+  'On Rishfy, our final year ride-sharing app, I built the Flutter app and the service that keeps passengers and drivers updated on their trip. ' +
+  'At DHIS2 I made a tool that spots errors in health records, and at the Tanzania Revenue Authority I kept a department network running. ' +
+  'Some of my favourite moments, though, were the weeks I mentored students taking their first steps in tech. ' +
+  'Away from the screen you will find me lost in a novel, on skates, or out on my bike. ' +
+  'And before code there was geography, the subject I topped at both O-Level and A-Level, which may explain why I still like knowing how things connect.';
 
 export const EXPERIENCE: readonly Experience[] = [
   {
