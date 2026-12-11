@@ -84,10 +84,15 @@ type ProjectFilter = ProjectCategory | 'all';
                 <p class="mt-5 max-w-prose text-base leading-relaxed text-muted">{{ project.description }}</p>
 
                 @if (cover && project.parts?.length) {
-                  <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line-soft pt-5" aria-label="How the system is built">
+                  <dl class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 border-t border-line-soft pt-5" aria-label="How the system is built">
                     @for (part of project.parts; track part.label) {
                       <div>
-                        <dt class="text-[10px] uppercase tracking-[0.14em] text-muted-soft">{{ part.label }}</dt>
+                        <dt class="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-muted-soft">
+                          {{ part.label }}
+                          @if (part.mine) {
+                            <span class="rounded-full bg-accent px-1.5 py-px text-[9px] tracking-[0.12em] text-canvas">My part</span>
+                          }
+                        </dt>
                         <dd class="mt-1 font-display text-lg leading-snug text-fg">{{ part.detail }}</dd>
                       </div>
                     }

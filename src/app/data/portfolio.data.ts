@@ -46,6 +46,8 @@ export type ProjectImage = {
 export type ProjectPart = {
   readonly label: string;
   readonly detail: string;
+  /** True for the parts I built myself; the card marks them. */
+  readonly mine?: boolean;
 };
 
 export type Project = {
@@ -137,7 +139,7 @@ export const HERO = {
 } as const;
 
 export const ABOUT_TEXT =
-  'I graduated in 2026. I have worked with Angular and Next.js on web applications, and Node.js, Fastify, and PostgreSQL on backend services. My experience also includes IT support and network maintenance at the Tanzania Revenue Authority, as well as cybersecurity training.';
+  'I am a Computer Science graduate from the University of Dar es Salaam (2026). I like work where the details matter. On Rishfy, our final year ride-sharing platform, I owned the Flutter app and built the service that tells passengers and drivers what is happening with their trip. At DHIS2 I built a tool that finds errors in health records before they reach a report. I have also kept a department network running at the Tanzania Revenue Authority, tested software against its requirements, and mentored students who are just starting in tech.';
 
 export const EXPERIENCE: readonly Experience[] = [
   {
@@ -145,7 +147,10 @@ export const EXPERIENCE: readonly Experience[] = [
     company: 'Imagine Worldwide Tanzania',
     period: '02 Sep 2026 - 30 Oct 2026',
     location: 'Tanzania',
-    highlights: ['Tested software and reported issues to support quality assurance.'],
+    highlights: [
+      'Tested each feature against the written requirements to confirm it behaved as specified.',
+      'Found and reported defects and unexpected behaviour to the development team, then confirmed the fixes.',
+    ],
   },
   {
     role: 'Assistant IT and Conference Technology Lead',
@@ -269,23 +274,24 @@ export const PROJECTS: readonly Project[] = [
     title: 'Rishfy',
     subtitle: 'Ride-sharing platform, final year project',
     description:
-      "A final year ride-sharing project for Tanzanian commuters, based on the D5 regulatory framework. The team developed a Flutter app, a Next.js admin dashboard, and a backend with seven services.",
-    stack: ['TypeScript', 'Node.js', 'Fastify', 'PostgreSQL', 'PostGIS', 'Redis', 'Kafka', 'Docker'],
+      'A ride-sharing platform for Tanzanian commuters, built as a team for our final year project. Drivers post routes, passengers book seats and follow the trip live. I owned the Flutter mobile app and built the notification service that sends push, SMS, and in-app messages for every booking and trip event.',
+    stack: ['Flutter', 'Dart', 'TypeScript', 'Node.js', 'Fastify', 'gRPC', 'Kafka', 'Firebase', 'PostgreSQL', 'Docker'],
     category: ['systems', 'mobile'],
     url: 'https://github.com/godblesskaaya/rishfy',
     linkLabel: 'View on GitHub',
     featured: true,
     images: [
-      {
-        src: 'images/projects/rishfy-mockup.webp',
-        alt: 'Rishfy rider app: choosing a destination, picking a ride type, and a driver on the way',
-      },
+      { src: 'images/projects/rishfy-cover.webp', alt: 'Rishfy app: searching routes, booking a seat, and tracking a trip live' },
+      { src: 'images/projects/rishfy-find-routes.webp', alt: 'Rishfy route search between Tanzanian cities' },
+      { src: 'images/projects/rishfy-book-seat.webp', alt: 'Rishfy route details with price, seats, vehicle, and driver rating' },
+      { src: 'images/projects/rishfy-live-tracking.webp', alt: 'Rishfy live trip tracking with emergency tools' },
+      { src: 'images/projects/rishfy-driver-routes.webp', alt: 'Rishfy driver posting a route with seats and price' },
     ],
     parts: [
-      { label: 'Mobile app', detail: 'Flutter' },
+      { label: 'Mobile app', detail: 'Flutter: search, booking, mobile money, live trips', mine: true },
+      { label: 'Notification service', detail: 'Push, SMS, in-app and OTP over gRPC and Kafka', mine: true },
       { label: 'Admin dashboard', detail: 'Next.js' },
-      { label: 'Backend', detail: 'Seven Node.js and Fastify services' },
-      { label: 'Data and messaging', detail: 'PostgreSQL with PostGIS, Redis, Kafka' },
+      { label: 'Backend', detail: 'Seven Node.js services, PostgreSQL with PostGIS' },
     ],
   },
   {
@@ -310,7 +316,8 @@ export const PROJECTS: readonly Project[] = [
       'An Angular app that checks health facility records through the DHIS2 REST API and displays data quality issues.',
     stack: ['Angular', 'DHIS2 REST API', 'TypeScript'],
     category: 'data',
-    linkLabel: 'Enterprise internal tool',
+    url: 'https://github.com/fatma-nassib/Tracker-Data-Quality-Analysis-App-',
+    linkLabel: 'View on GitHub',
     images: [
       {
         src: 'images/projects/tracker-mockup.webp',
@@ -416,11 +423,3 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
 
 /** FormSubmit AJAX endpoint; first use requires confirming the activation email. */
 export const CONTACT_FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
-
-/** Headline numbers, computed from the lists above so they never drift. */
-export const STATS: readonly Stat[] = [
-  { value: '2026', label: 'Graduated, UDSM' },
-  { value: String(EXPERIENCE.length), label: 'Professional roles' },
-  { value: String(PROJECTS.length), label: 'Projects' },
-  { value: String(CERTIFICATIONS.length), label: 'Certificates' },
-];

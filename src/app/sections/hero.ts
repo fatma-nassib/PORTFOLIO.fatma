@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
-import { HERO, IMAGES, NAV_ITEMS, PROFILE, STATS } from '../data/portfolio.data';
+import { HERO, IMAGES, NAV_ITEMS, PROFILE } from '../data/portfolio.data';
 import { Icon } from '../shared/icon';
 import { Magnetic } from '../shared/magnetic.directive';
 
@@ -142,20 +142,8 @@ import { Magnetic } from '../shared/magnetic.directive';
             The panel's body. A hairline at the top edge is what makes it read as
             a surface sweeping over the photo rather than a card floating on it.
           -->
-          <div class="section-shell border-t border-line-strong pb-10 pt-7 md:!pl-32">
-            <dl class="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
-              @for (stat of stats; track stat.label) {
-                <div>
-                  <dt class="sr-only">{{ stat.label }}</dt>
-                  <dd class="font-display text-5xl leading-none text-fg md:text-6xl">{{ stat.value }}</dd>
-                  <dd class="eyebrow mt-2 text-muted-soft">{{ stat.label }}</dd>
-                </div>
-              }
-            </dl>
-          </div>
-
           <!-- Location lives here only; repeating it in the row above was duplication. -->
-          <div class="section-shell flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pb-8 pt-4 md:!pl-32">
+          <div class="section-shell flex flex-wrap items-center justify-between gap-4 border-t border-line-strong pb-8 pt-4 md:!pl-32">
             <p class="eyebrow text-muted-soft">{{ profile.location }}</p>
             <a
               href="#about"
@@ -179,7 +167,6 @@ export class Hero implements OnInit, OnDestroy {
   protected readonly images = IMAGES;
   protected readonly navItems = NAV_ITEMS;
   protected readonly profile = PROFILE;
-  protected readonly stats = STATS;
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
 
   /** 0 at the top of the hero; 1 when the pinned stage has fully handed over. */
