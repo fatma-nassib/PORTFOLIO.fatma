@@ -27,6 +27,9 @@ import {
   LucideBike,
   LucideBookOpen,
   LucideMoonStar,
+  LucideHeart,
+  LucideSparkles,
+  LucideArrowUp,
 } from '@lucide/angular';
 
 export type IconName =
@@ -58,7 +61,10 @@ export type IconName =
   | 'code'
   | 'bike'
   | 'book-open'
-  | 'moon-star';
+  | 'moon-star'
+  | 'heart'
+  | 'sparkles'
+  | 'arrow-up';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -94,6 +100,9 @@ export type IconName =
     LucideBike,
     LucideBookOpen,
     LucideMoonStar,
+    LucideHeart,
+    LucideSparkles,
+    LucideArrowUp,
   ],
   template: `
     @switch (name()) {
@@ -195,6 +204,15 @@ export type IconName =
       }
       @case ('moon-star') {
         <svg lucideMoonStar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('heart') {
+        <svg lucideHeart [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('sparkles') {
+        <svg lucideSparkles [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('arrow-up') {
+        <svg lucideArrowUp [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,

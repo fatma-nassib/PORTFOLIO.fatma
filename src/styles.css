@@ -967,3 +967,66 @@ html.is-intro .unveil-up {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
 }
+
+/* ==================================================================
+   Footer: letters rise in, ripple on hover; launch-to-top button.
+   ================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer.reveal-on-scroll .footer-letter {
+    transform: translate3d(0, 60%, 0);
+    opacity: 0;
+    transition:
+      transform 900ms var(--ease-out-expo),
+      opacity 600ms var(--ease-out-quart);
+    transition-delay: calc(var(--i) * 35ms);
+  }
+
+  .site-footer.is-revealed .footer-letter {
+    transform: none;
+    opacity: 1;
+  }
+
+  .footer-name:hover .footer-letter {
+    animation: letter-ripple 700ms var(--ease-out-quart);
+    animation-delay: calc(var(--i) * 30ms);
+  }
+
+  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+  .beat { animation: beat 1.6s ease-in-out infinite; }
+  .social:hover .wiggle { animation: wiggle 500ms ease-in-out; }
+
+  .launch-arrow-next { transform: translateY(150%); }
+  .launch:hover .launch-arrow { animation: launch-out 900ms var(--ease-out-quart) infinite; }
+  .launch:hover .launch-arrow-next { animation: launch-in 900ms var(--ease-out-quart) infinite; }
+}
+
+@keyframes letter-ripple {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-14%); color: var(--color-accent); }
+}
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+  50% { transform: scale(0.8) rotate(20deg); opacity: 0.6; }
+}
+
+@keyframes beat {
+  0%, 60%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+  30% { transform: scale(0.95); }
+  45% { transform: scale(1.15); }
+}
+
+@keyframes launch-out {
+  0% { transform: translateY(0); }
+  50%, 100% { transform: translateY(-150%); }
+}
+
+@keyframes launch-in {
+  0%, 50% { transform: translateY(150%); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-arrow-next { display: none; }
+}

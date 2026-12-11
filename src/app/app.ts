@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 
 import { IMAGES, NAV_ITEMS, PROFILE } from './data/portfolio.data';
-import { Icon } from './shared/icon';
+import { Icon, IconName } from './shared/icon';
 import { ThemeService } from './shared/theme.service';
 import { ThemeToggle } from './shared/theme-toggle';
 import { Reveal } from './shared/reveal.directive';
@@ -195,15 +195,91 @@ import { Skills } from './sections/skills';
       <app-interests appReveal />
       <app-contact appReveal />
 
-      <footer class="section-shell mx-auto max-w-7xl pb-10 pt-4">
-        <div class="mb-10 h-px bg-line" aria-hidden="true"></div>
-        <p class="screamer select-none text-center text-[clamp(40px,8.5vw,150px)] leading-none text-fg/90" aria-hidden="true">
-          Fatma <span class="accent-italic">Nassib</span> Abdallah
+      <footer appReveal class="site-footer section-shell mx-auto max-w-7xl pb-10 pt-4">
+        <div class="mb-12 h-px bg-line" aria-hidden="true"></div>
+
+        <!-- Sign-off row: a thank-you, the social links, and a launch button home. -->
+        <div class="mb-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div class="flex flex-col gap-3">
+            <p class="inline-flex items-center gap-2 text-sm text-muted">
+              <app-icon name="sparkles" sizeClass="twinkle h-4 w-4 text-accent" />
+              You made it to the bottom. Respect.
+            </p>
+            <p class="max-w-md text-[clamp(22px,2.4vw,30px)] font-medium leading-snug tracking-[-0.02em] text-fg">
+              Thanks for scrolling this far.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            @for (s of socials; track s.label) {
+              <a
+                [href]="s.href"
+                [attr.target]="s.href.startsWith('http') ? '_blank' : null"
+                [attr.rel]="s.href.startsWith('http') ? 'noopener noreferrer' : null"
+                [attr.aria-label]="s.label"
+                [title]="s.label"
+                class="social grid h-11 w-11 place-items-center rounded-full border border-line text-fg transition-[transform,background-color,border-color,color] duration-300 hover:-translate-y-1 hover:border-panel hover:bg-panel hover:text-panel-fg"
+              >
+                <app-icon [name]="s.icon" sizeClass="wiggle h-4 w-4" />
+              </a>
+            }
+
+            <a
+              href="#home"
+              (click)="scrollTo('home', $event)"
+              class="launch group relative ml-2 grid h-14 w-14 place-items-center rounded-full bg-panel text-panel-fg transition-transform duration-300 hover:-translate-y-1"
+              aria-label="Back to top"
+              title="Back to top"
+            >
+              <!-- The ring fills as you scroll. -->
+              <svg viewBox="0 0 56 56" class="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-opacity="0.15" stroke-width="2" />
+                <circle
+                  cx="28" cy="28" r="26" fill="none" stroke="var(--color-accent-soft)" stroke-width="2" stroke-linecap="round"
+                  pathLength="100" stroke-dasharray="100" [attr.stroke-dashoffset]="100 - percent()"
+                  class="transition-[stroke-dashoffset] duration-300"
+                />
+              </svg>
+              <span class="relative h-5 w-5 overflow-hidden">
+                <app-icon name="arrow-up" sizeClass="launch-arrow absolute inset-0 h-5 w-5" />
+                <app-icon name="arrow-up" sizeClass="launch-arrow-next absolute inset-0 h-5 w-5" />
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Sign-off word: letters rise in on arrival and ripple on hover. -->
+        <p class="sr-only">Asante sana: Swahili for thank you very much.</p>
+        <p
+          class="footer-name screamer select-none text-center text-[clamp(64px,13vw,220px)] leading-none text-fg/90"
+          aria-hidden="true"
+        >
+          @for (word of nameWords; track word.text; let w = $index) {
+            <span class="inline-block whitespace-nowrap" [class.accent-italic]="w === 1">
+              @for (ch of word.chars; track $index) {
+                <span class="footer-letter inline-block" [style.--i]="word.offset + $index">{{ ch }}</span>
+              }
+            </span>
+            @if (w < nameWords.length - 1) {
+              {{ ' ' }}
+            }
+          }
         </p>
+        <p class="mono mt-4 text-center text-[11px] uppercase text-muted-soft" aria-hidden="true">
+          Swahili for “thank you very much”
+        </p>
+
         <div class="mono mt-10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase text-muted-soft">
           <span>© {{ year }} {{ name }}</span>
-          <span>Built with Angular &amp; Tailwind · Dar es Salaam</span>
-          <a href="#home" (click)="scrollTo('home', $event)" class="link-draw text-fg">Back to top ↑</a>
+          <span class="inline-flex items-center gap-2">
+            Built with
+            <app-icon name="heart" sizeClass="beat h-3.5 w-3.5 text-accent" />
+            <span class="sr-only">love</span>
+            Angular, Tailwind and
+            <app-icon name="coffee" sizeClass="h-3.5 w-3.5 text-accent" />
+            <span class="sr-only">coffee</span>
+          </span>
+          <span>Dar es Salaam, Tanzania</span>
         </div>
       </footer>
     </main>
@@ -223,6 +299,19 @@ export class App implements OnInit, OnDestroy {
   protected readonly themes = inject(ThemeService);
   protected readonly navItems = NAV_ITEMS;
   protected readonly name = PROFILE.name;
+  protected readonly socials: readonly { label: string; href: string; icon: IconName }[] = [
+    { label: 'Email', href: `mailto:${PROFILE.email}`, icon: 'envelope' },
+    { label: 'LinkedIn', href: PROFILE.linkedin, icon: 'linkedin' },
+    { label: 'GitHub', href: PROFILE.github, icon: 'github' },
+  ];
+  /** The footer sign-off split into letters, numbered across words for the ripple delay. */
+  protected readonly nameWords = 'Asante sana.'.split(' ').reduce(
+    (acc, text) => {
+      const offset = acc.reduce((n, w) => n + w.chars.length, 0);
+      return [...acc, { text, chars: [...text], offset }];
+    },
+    [] as { text: string; chars: string[]; offset: number }[],
+  );
   protected readonly images = IMAGES;
   protected readonly menuOpen = signal(false);
   protected readonly activeSection = signal('home');
