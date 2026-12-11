@@ -35,7 +35,7 @@ function segment(text: string): Segment[] {
       <app-section-heading text="About" accent="me" index="01" />
 
       <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div class="about-photo group relative mx-auto w-full max-w-[380px] lg:col-span-5 lg:mx-0">
+        <div class="about-photo group relative mx-auto h-fit w-full max-w-[380px] self-center lg:col-span-5 lg:mx-0">
           <!-- Outline arch behind the photo; slides home on hover. -->
           <div
             class="arch absolute inset-0 translate-x-3 translate-y-3 border border-accent transition-transform duration-700 ease-[var(--ease-out-quart)] group-hover:translate-x-0 group-hover:translate-y-0"
