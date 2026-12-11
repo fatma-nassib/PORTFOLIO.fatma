@@ -34,8 +34,8 @@ const [LEAD, ...REST] = ABOUT_TEXT.split(/(?<=\.)\s+/);
               <span
                 class="word"
                 aria-hidden="true"
-                [style.--from]="'cover ' + (12 + $index * 1.6) + '%'"
-                [style.--to]="'cover ' + (18 + $index * 1.6) + '%'"
+                [style.--from]="'cover ' + (10 + $index * 2.6) + '%'"
+                [style.--to]="'cover ' + (18 + $index * 2.6) + '%'"
               >{{ word }} </span>
             }
           </p>
