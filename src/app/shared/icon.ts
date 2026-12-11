@@ -18,6 +18,15 @@ import {
   LucideSun,
   LucideSend,
   LucideX,
+  LucideHand,
+  LucideWrench,
+  LucideCopy,
+  LucideCheck,
+  LucideCoffee,
+  LucideCode,
+  LucideBike,
+  LucideBookOpen,
+  LucideMoonStar,
 } from '@lucide/angular';
 
 export type IconName =
@@ -40,7 +49,16 @@ export type IconName =
   | 'send'
   | 'close'
   | 'sun'
-  | 'moon';
+  | 'moon'
+  | 'hand'
+  | 'wrench'
+  | 'copy'
+  | 'check'
+  | 'coffee'
+  | 'code'
+  | 'bike'
+  | 'book-open'
+  | 'moon-star';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -67,6 +85,15 @@ export type IconName =
     LucideLayers,
     LucideLoaderCircle,
     LucideSend,
+    LucideHand,
+    LucideWrench,
+    LucideCopy,
+    LucideCheck,
+    LucideCoffee,
+    LucideCode,
+    LucideBike,
+    LucideBookOpen,
+    LucideMoonStar,
   ],
   template: `
     @switch (name()) {
@@ -141,6 +168,33 @@ export type IconName =
       }
       @case ('moon') {
         <svg lucideMoon [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('hand') {
+        <svg lucideHand [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('wrench') {
+        <svg lucideWrench [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('copy') {
+        <svg lucideCopy [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('check') {
+        <svg lucideCheck [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('coffee') {
+        <svg lucideCoffee [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('code') {
+        <svg lucideCode [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('bike') {
+        <svg lucideBike [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('book-open') {
+        <svg lucideBookOpen [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('moon-star') {
+        <svg lucideMoonStar [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,

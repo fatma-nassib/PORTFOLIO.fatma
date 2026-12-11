@@ -5,10 +5,11 @@ import { CERTIFICATIONS, type Certification } from '../data/portfolio.data';
 import { SectionHeading } from '../shared/section-heading';
 import { Stagger } from '../shared/stagger.directive';
 import { CountUp } from '../shared/count-up.directive';
+import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-certifications',
-  imports: [SectionHeading, Stagger, NgTemplateOutlet, CountUp],
+  imports: [SectionHeading, Stagger, NgTemplateOutlet, CountUp, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="certifications" class="page-section">
@@ -44,7 +45,7 @@ import { CountUp } from '../shared/count-up.directive';
                 <ng-container *ngTemplateOutlet="row; context: { $implicit: cert }" />
                 <span class="mono hidden items-center justify-end gap-2 text-[11px] uppercase text-fg transition-colors group-hover:text-accent md:col-span-2 md:flex">
                   View
-                  <span aria-hidden="true" class="inline-block transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <app-icon name="arrow-up-right" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>

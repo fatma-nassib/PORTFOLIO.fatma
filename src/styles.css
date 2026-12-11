@@ -892,3 +892,78 @@ html.is-intro .unveil-up {
 }
 
 @keyframes ic-note { to { transform: translateY(-5px) rotate(-6deg); } }
+
+/* ==================================================================
+   Contact: headline word swap, send-plane flight, icon wiggle.
+   ================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .word-swap-in {
+    animation: word-swap 700ms var(--ease-out-expo) both;
+  }
+
+  .send-icon.is-flying {
+    animation: ic-fly 1s var(--ease-out-quart) infinite;
+  }
+
+  .send-icon.is-sent {
+    animation: sent-pop 500ms var(--ease-out-expo);
+  }
+
+  a:hover .wiggle {
+    animation: wiggle 500ms ease-in-out;
+  }
+}
+
+@keyframes word-swap {
+  from {
+    transform: translateY(100%) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sent-pop {
+  0% { transform: scale(0.4) rotate(-20deg); }
+  60% { transform: scale(1.25) rotate(6deg); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+/* Contact: chip icon tricks, floating status icon, check pop. */
+@media (prefers-reduced-motion: no-preference) {
+  .chip-icon { transform-origin: 70% 80%; }
+  .group\/chip:hover .chip-hop,
+  .group\/chip[aria-pressed='true'] .chip-hop { animation: chip-hop 700ms var(--ease-out-quart); }
+  .group\/chip:hover .chip-twist,
+  .group\/chip[aria-pressed='true'] .chip-twist { animation: chip-twist 800ms var(--ease-out-quart); }
+  .group\/chip:hover .chip-wave,
+  .group\/chip[aria-pressed='true'] .chip-wave { animation: chip-wave 1s ease-in-out; }
+  .float-y { animation: float-y 2.6s ease-in-out infinite; }
+  .pop-in { animation: sent-pop 450ms var(--ease-out-expo); }
+}
+
+@keyframes chip-hop {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-5px) rotate(-6deg); }
+  65% { transform: translateY(0) rotate(3deg); }
+}
+
+@keyframes chip-twist {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-35deg); }
+  60% { transform: rotate(20deg); }
+}
+
+@keyframes chip-wave {
+  0%, 100% { transform: rotate(0); }
+  15%, 45% { transform: rotate(18deg); }
+  30%, 60% { transform: rotate(-10deg); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}

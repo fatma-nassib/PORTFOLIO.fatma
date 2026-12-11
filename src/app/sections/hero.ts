@@ -25,7 +25,7 @@ import { Magnetic } from '../shared/magnetic.directive';
         <!-- Status + name -->
         <div class="lg:col-span-7">
           <p class="eyebrow rise-in mb-6 text-muted" style="--enter-delay: 80ms">
-            Portfolio — {{ year }}
+            <span class="inline-flex items-center gap-3">Portfolio <span class="h-px w-8 bg-current opacity-50" aria-hidden="true"></span> {{ year }}</span>
           </p>
 
           <h1
