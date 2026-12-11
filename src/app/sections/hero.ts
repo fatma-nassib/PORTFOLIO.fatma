@@ -6,8 +6,7 @@ import { Magnetic } from '../shared/magnetic.directive';
 
 /**
  * Typographic hero: the name is set large across three lines and slides up out
- * of a mask on load; the portrait sits in an arched frame. A dossier strip
- * of key facts closes the fold.
+ * of a mask on load; the portrait sits in an arched frame.
  */
 @Component({
   selector: 'app-hero',
@@ -21,7 +20,7 @@ import { Magnetic } from '../shared/magnetic.directive';
     >
 
       <div
-        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-12 pt-28 md:pt-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8 lg:pt-20"
+        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-center gap-x-12 gap-y-10 pb-12 pt-28 md:pt-16 lg:grid-cols-12 lg:gap-y-10 lg:pt-12"
       >
         <!-- Status + name -->
         <div class="lg:col-span-7">
@@ -58,7 +57,7 @@ import { Magnetic } from '../shared/magnetic.directive';
         </div>
 
         <!-- Roles, bio, actions -->
-        <div class="flex flex-col gap-6 lg:col-span-7 lg:self-end">
+        <div class="flex flex-col gap-6 lg:col-span-7">
           <p
             class="rise-in max-w-xl text-[clamp(19px,1.7vw,22px)] font-medium leading-snug tracking-[-0.01em] text-fg"
             style="--enter-delay: 480ms"
@@ -92,17 +91,6 @@ import { Magnetic } from '../shared/magnetic.directive';
         </div>
       </div>
 
-      <!-- Dossier: the facts a recruiter scans for, set like a document footer. -->
-      <dl class="section-shell rise-in relative mx-auto grid w-full max-w-7xl grid-cols-1 pb-8 sm:grid-cols-3" style="--enter-delay: 760ms">
-        @for (fact of dossier; track fact.label) {
-          <div class="border-t border-line py-4 pr-4">
-            <dt class="eyebrow text-muted-soft">{{ fact.label }}</dt>
-            <dd class="mt-1.5 text-[15px] font-medium text-fg">
-              {{ fact.value }}
-            </dd>
-          </div>
-        }
-      </dl>
     </section>
   `,
 })
@@ -113,11 +101,5 @@ export class Hero {
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
 
   protected readonly year = new Date().getFullYear();
-  protected readonly dossier = [
-    { label: 'Based in', value: PROFILE.location },
-    { label: 'Studied', value: 'B.Sc. Computer Science, UDSM ’26' },
-    { label: 'Focus', value: 'Software · Security · Networks' },
-  ];
-
   readonly cvRequested = output<void>();
 }

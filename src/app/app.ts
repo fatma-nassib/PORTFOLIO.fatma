@@ -130,8 +130,6 @@ import { Skills } from './sections/skills';
         </span>
       </a>
 
-      <p class="mono mt-4 text-[10px] uppercase leading-relaxed text-muted-soft">Software · Security<br />Networks · Data</p>
-
       <nav aria-label="Contents" class="mt-7 border-t border-line pt-5">
         <p class="eyebrow mb-3 text-muted-soft">Contents</p>
         <ul class="relative flex flex-col">
