@@ -1486,30 +1486,68 @@ html.is-intro .unveil-up {
 }
 
 /* ==================================================================
-   Hero poster: pills inside the sentence, tour cards.
+   Hero: hat switcher, leaning photo, speech bubble, tour cards.
    ================================================================== */
-.hero-pill {
-  transition: width 500ms var(--ease-out-quart), background-color 300ms ease;
+.hat-fill {
+  animation: dot-fill 5000ms linear both;
 }
 
-.hero-pill:hover {
-  width: 2em;
-  background: var(--color-accent-soft);
+.hat-fill.is-paused {
+  animation-play-state: paused;
+}
+
+.photo-tilt {
+  --px: 0;
+  --py: 0;
+  transition: transform 600ms var(--ease-out-quart);
+  transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 10px), 0);
+}
+
+.hero-photo .float-y:nth-of-type(odd) {
+  translate: calc(var(--px, 0) * -22px) calc(var(--py, 0) * -16px);
+  transition: translate 600ms var(--ease-out-quart);
+}
+
+.hero-photo .float-y:nth-of-type(even) {
+  translate: calc(var(--px, 0) * 26px) calc(var(--py, 0) * 18px);
+  transition: translate 600ms var(--ease-out-quart);
+}
+
+.speech {
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transform-origin: bottom left;
+  transition:
+    opacity 300ms ease,
+    transform 400ms var(--ease-out-quart);
+}
+
+.hero-photo:hover .speech {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pill-tilt { animation: pill-tilt 3.2s ease-in-out infinite; }
-  .pill-beat { animation: tile-pulse 2.4s ease-in-out 1s infinite; }
+  .speech {
+    animation: speech-hello 3.6s var(--ease-out-quart) 1.6s both;
+  }
+  .hero-photo:hover .speech {
+    animation: none;
+  }
   .tour-card:hover .tour-wiggle { animation: wiggle 500ms ease-in-out; }
   .tour-card:hover .tour-hop { animation: chip-hop 700ms var(--ease-out-quart); }
   .tour-card:hover .tour-pulse { animation: tile-pulse 900ms ease-in-out; }
 }
 
-@keyframes pill-tilt {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-14deg); }
-  40% { transform: rotate(10deg); }
-  60% { transform: rotate(0); }
+@keyframes speech-hello {
+  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+  12%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(4px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-tilt,
+  .hero-photo .float-y { transform: none; translate: none; }
 }
 
 .hero-rings path {
