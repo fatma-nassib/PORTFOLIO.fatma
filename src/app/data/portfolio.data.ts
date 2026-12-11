@@ -355,13 +355,9 @@ export const PROJECTS: readonly Project[] = [
 ];
 
 export const INTERESTS: readonly string[] = [
-  'Mentoring new coders',
-  'Software for health',
-  'Finding bugs early',
-  'Network security',
-  'Apps people use daily',
-  'Running live event tech',
-  'Clean, reliable data',
+  'Reading novels',
+  'Skating',
+  'Bike riding',
 ];
 
 export const EDUCATION: readonly Education[] = [
