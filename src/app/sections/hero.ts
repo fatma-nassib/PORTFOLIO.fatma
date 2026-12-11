@@ -18,6 +18,15 @@ type Token = { text: string; accent?: boolean } | { pill: IconName; motion: stri
   template: `
     <section id="home" class="section-shell mx-auto flex min-h-[100svh] max-w-7xl flex-col gap-4 pb-10 pt-24 md:pt-6" aria-labelledby="hero-headline">
       <div class="hero-panel panel-ink relative flex flex-1 flex-col overflow-hidden rounded-[32px] md:min-h-[600px]">
+        <!-- Decor: a warm glow and arch outlines rippling out behind the portrait. -->
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div class="absolute -bottom-40 right-[-10%] h-[620px] w-[620px] rounded-full bg-accent/25 blur-[120px]"></div>
+          <svg class="hero-rings absolute bottom-0 right-[-6%] h-[120%] max-h-[860px] w-auto text-accent-soft lg:right-[2%]" viewBox="0 0 400 520" fill="none">
+            @for (r of rings; track r) {
+              <path [attr.d]="'M' + (200 - r) + ' 520V' + (200 + r * 0.15) + 'a' + r + ' ' + r + ' 0 0 1 ' + r * 2 + ' 0V520'" stroke="currentColor" stroke-width="1" [style.--i]="$index" />
+            }
+          </svg>
+        </div>
         <div class="relative z-10 grid flex-1 gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
           <div class="flex flex-col lg:col-span-8">
             <p class="rise-in mono inline-flex items-center gap-2.5 text-[11px] uppercase text-white/60" style="--enter-delay: 80ms">
@@ -35,7 +44,7 @@ type Token = { text: string; accent?: boolean } | { pill: IconName; motion: stri
               @for (token of tokens; track $index) {
                 @if ('pill' in token) {
                   <span
-                    class="hero-pill rise-in mx-[0.06em] inline-grid h-[0.78em] w-[1.5em] translate-y-[0.06em] place-items-center rounded-full bg-accent align-baseline text-white"
+                    class="hero-pill rise-in mx-[0.06em] inline-grid h-[0.68em] w-[1.3em] translate-y-[0.04em] place-items-center rounded-full bg-accent align-baseline text-white"
                     [style.--enter-delay]="200 + $index * 55 + 'ms'"
                     aria-hidden="true"
                   >
@@ -95,7 +104,7 @@ type Token = { text: string; accent?: boolean } | { pill: IconName; motion: stri
       </div>
 
       <!-- Start here: a short tour, with live numbers. -->
-      <nav aria-label="Start here" class="rise-in grid gap-3 sm:grid-cols-3" style="--enter-delay: 1150ms">
+      <nav aria-label="Start here" class="rise-in grid gap-3 lg:grid-cols-3" style="--enter-delay: 1150ms">
         @for (card of tour; track card.id) {
           <a
             [href]="'#' + card.id"
@@ -143,6 +152,8 @@ export class Hero {
     .filter((t): t is { text: string } => 'text' in t)
     .map((t) => t.text)
     .join(' ');
+
+  protected readonly rings = [120, 155, 190];
 
   protected chars(text: string): string[] {
     return [...text];

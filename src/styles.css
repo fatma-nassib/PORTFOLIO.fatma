@@ -1511,3 +1511,26 @@ html.is-intro .unveil-up {
   40% { transform: rotate(10deg); }
   60% { transform: rotate(0); }
 }
+
+.hero-rings path {
+  opacity: 0.22;
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rings path {
+    animation:
+      ring-draw 1.8s var(--ease-out-quart) calc(400ms + var(--i) * 180ms) both,
+      ring-breathe 6s ease-in-out calc(2.4s + var(--i) * 600ms) infinite;
+  }
+}
+
+@keyframes ring-draw {
+  from { stroke-dashoffset: 1400; }
+}
+
+@keyframes ring-breathe {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.45; }
+}
