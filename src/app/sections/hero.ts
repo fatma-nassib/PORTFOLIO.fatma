@@ -21,11 +21,6 @@ type Token = { text: string; accent?: boolean } | { pill: IconName; motion: stri
         <!-- Decor: a warm glow and arch outlines rippling out behind the portrait. -->
         <div class="pointer-events-none absolute inset-0" aria-hidden="true">
           <div class="absolute -bottom-40 right-[-10%] h-[620px] w-[620px] rounded-full bg-accent/25 blur-[120px]"></div>
-          <svg class="hero-rings absolute bottom-0 right-[-6%] h-[120%] max-h-[860px] w-auto text-accent-soft lg:right-[2%]" viewBox="0 0 400 520" fill="none">
-            @for (r of rings; track r) {
-              <path [attr.d]="'M' + (200 - r) + ' 520V' + (200 + r * 0.15) + 'a' + r + ' ' + r + ' 0 0 1 ' + r * 2 + ' 0V520'" stroke="currentColor" stroke-width="1" [style.--i]="$index" />
-            }
-          </svg>
         </div>
         <div class="relative z-10 grid flex-1 gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
           <div class="flex flex-col lg:col-span-8">
@@ -88,6 +83,11 @@ type Token = { text: string; accent?: boolean } | { pill: IconName; motion: stri
 
           <!-- Portrait rising from the bottom edge of the panel. -->
           <div class="relative -mb-7 -mr-7 self-end sm:-mb-10 sm:-mr-10 lg:col-span-4 lg:-mb-14 lg:mr-0">
+          <svg aria-hidden="true" class="hero-rings pointer-events-none absolute bottom-0 left-1/2 hidden h-[150%] w-auto -translate-x-1/2 text-accent-soft lg:block" viewBox="0 0 400 520" fill="none">
+              @for (r of rings; track r) {
+                <path [attr.d]="'M' + (200 - r) + ' 520V' + (200 + r * 0.15) + 'a' + r + ' ' + r + ' 0 0 1 ' + r * 2 + ' 0V520'" stroke="currentColor" stroke-width="1" [style.--i]="$index" />
+              }
+            </svg>
             <div class="hero-portrait unveil-up mx-auto w-[min(78vw,340px)] lg:w-full" style="--enter-delay: 300ms">
               <div class="arch relative aspect-[3/4] overflow-hidden rounded-b-none bg-white/5">
                 <img
