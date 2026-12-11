@@ -711,7 +711,7 @@ html.is-intro .unveil-up {
 /* Outlined marquee words. */
 .outline-text {
   color: transparent;
-  -webkit-text-stroke: 1px currentColor;
+  -webkit-text-stroke: 1px var(--color-fg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
