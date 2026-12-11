@@ -46,6 +46,15 @@ import {
   LucideStar,
   LucideLock,
   LucideSearchX,
+  LucideBug,
+  LucidePresentation,
+  LucideHeartPulse,
+  LucideNetwork,
+  LucideMapPin,
+  LucideClock,
+  LucideKanban,
+  LucideCalendar,
+  LucideTrophy,
 } from '@lucide/angular';
 
 export type IconName =
@@ -96,7 +105,16 @@ export type IconName =
   | 'chart-column'
   | 'star'
   | 'lock'
-  | 'search-x';
+  | 'search-x'
+  | 'bug'
+  | 'presentation'
+  | 'heart-pulse'
+  | 'network'
+  | 'map-pin'
+  | 'clock'
+  | 'kanban'
+  | 'calendar'
+  | 'trophy';
 
 /**
  * Use Lucide for interface icons; Lucide intentionally does not include brand marks.
@@ -151,6 +169,15 @@ export type IconName =
     LucideStar,
     LucideLock,
     LucideSearchX,
+    LucideBug,
+    LucidePresentation,
+    LucideHeartPulse,
+    LucideNetwork,
+    LucideMapPin,
+    LucideClock,
+    LucideKanban,
+    LucideCalendar,
+    LucideTrophy,
   ],
   template: `
     @switch (name()) {
@@ -309,6 +336,33 @@ export type IconName =
       }
       @case ('search-x') {
         <svg lucideSearchX [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('bug') {
+        <svg lucideBug [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('presentation') {
+        <svg lucidePresentation [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('heart-pulse') {
+        <svg lucideHeartPulse [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('network') {
+        <svg lucideNetwork [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('map-pin') {
+        <svg lucideMapPin [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('clock') {
+        <svg lucideClock [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('kanban') {
+        <svg lucideKanban [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('calendar') {
+        <svg lucideCalendar [class]="sizeClass()" aria-hidden="true" />
+      }
+      @case ('trophy') {
+        <svg lucideTrophy [class]="sizeClass()" aria-hidden="true" />
       }
     }
   `,
