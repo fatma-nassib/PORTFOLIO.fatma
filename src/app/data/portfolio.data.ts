@@ -390,6 +390,7 @@ export const EDUCATION: readonly Education[] = [
     qualification: 'Certificate of Secondary Education (O-Level)',
     institution: 'RoNeCa Girls Secondary School',
     period: '2020',
+    detail: 'Stream: Science.',
     bestIn: ['Basic Mathematics', 'English', 'Geography', 'Civics', 'History', 'Chemistry'],
     awards: ['Best Student of the Year, Form 4', 'Best Student of the Year, Form 3'],
   },
