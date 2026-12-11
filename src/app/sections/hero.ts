@@ -1,164 +1,156 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
-import { HERO, IMAGES, PROFILE } from '../data/portfolio.data';
-import { Icon } from '../shared/icon';
+import { CERTIFICATIONS, EXPERIENCE, HERO, IMAGES, PROFILE, PROJECTS } from '../data/portfolio.data';
+import { Icon, type IconName } from '../shared/icon';
 import { Magnetic } from '../shared/magnetic.directive';
 
+type Token = { text: string; accent?: boolean } | { pill: IconName; motion: string; label: string };
+
 /**
- * Typographic hero: a greeting, the name set large across three lines (each
- * letter reacts to the pointer), a typewriter line of what I build, and the
- * portrait in an arched frame.
+ * Hero as a navy poster: a one-sentence introduction set large, with small
+ * icon pills living inside the sentence, the portrait rising from the bottom
+ * edge, and a "start here" row of shortcuts underneath.
  */
 @Component({
   selector: 'app-hero',
   imports: [Icon, Magnetic],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      id="home"
-      class="relative flex min-h-[100svh] flex-col overflow-hidden"
-      aria-labelledby="hero-headline"
-    >
-
-      <div
-        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-center gap-x-12 gap-y-10 pb-12 pt-28 md:pt-16 lg:grid-cols-12 lg:gap-y-10 lg:pt-12"
-      >
-        <!-- Greeting + name -->
-        <div class="lg:col-span-7">
-          <p class="rise-in mb-6 inline-flex items-center gap-2.5 text-[15px] font-medium text-muted" style="--enter-delay: 80ms">
-            <span class="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-accent">
-              <app-icon name="hand" sizeClass="hello-wave h-4 w-4" />
-            </span>
-            Hello, I’m
-          </p>
-
-          <h1
-            id="hero-headline"
-            class="hero-name screamer [font-size:clamp(60px,min(9.6vw,14.5svh),152px)]"
-            [attr.aria-label]="profile.name"
-          >
-            @for (line of nameLines; track line.text; let i = $index) {
-              <span class="line-mask" [class]="i === 1 ? 'lg:pl-[14%]' : ''" aria-hidden="true">
-                <span [class.accent-italic]="i === 2" [style.--enter-delay]="150 + i * 110 + 'ms'">
-                  @for (ch of line.chars; track $index) {<span class="hero-letter">{{ ch }}</span>}
-                </span>
+    <section id="home" class="section-shell mx-auto flex min-h-[100svh] max-w-7xl flex-col gap-4 pb-10 pt-24 md:pt-6" aria-labelledby="hero-headline">
+      <div class="hero-panel panel-ink relative flex flex-1 flex-col overflow-hidden rounded-[32px] md:min-h-[600px]">
+        <div class="relative z-10 grid flex-1 gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
+          <div class="flex flex-col lg:col-span-8">
+            <p class="rise-in mono inline-flex items-center gap-2.5 text-[11px] uppercase text-white/60" style="--enter-delay: 80ms">
+              <span class="grid h-7 w-7 place-items-center rounded-full bg-accent-soft/15 text-accent-soft">
+                <app-icon name="hand" sizeClass="hello-wave h-3.5 w-3.5" />
               </span>
-            }
-          </h1>
-        </div>
+              {{ hero.eyebrow }}
+            </p>
 
-        <!-- Portrait -->
-        <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] md:mx-0 lg:col-span-5 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end lg:self-center">
-          <div class="arch unveil-up relative aspect-[4/5] border border-line bg-surface" style="--enter-delay: 180ms">
-            <div class="sd-parallax h-full w-full">
-              <img
-                [src]="images.hero"
-                alt="Portrait of Fatma Nassib Abdallah"
-                class="settle-in h-full w-full object-cover object-[center_22%]"
-                style="--enter-delay: 180ms"
-                fetchpriority="high"
-              />
+            <h1
+              id="hero-headline"
+              class="screamer mt-8 text-[clamp(44px,6.4vw,104px)] leading-[0.98] text-panel-fg"
+              [attr.aria-label]="sentence"
+            >
+              @for (token of tokens; track $index) {
+                @if ('pill' in token) {
+                  <span
+                    class="hero-pill rise-in mx-[0.06em] inline-grid h-[0.78em] w-[1.5em] translate-y-[0.06em] place-items-center rounded-full bg-accent align-baseline text-white"
+                    [style.--enter-delay]="200 + $index * 55 + 'ms'"
+                    aria-hidden="true"
+                  >
+                    <app-icon [name]="token.pill" [sizeClass]="'h-[0.42em] w-[0.42em] ' + token.motion" />
+                  </span>
+                } @else {
+                  <span class="rise-in inline-block" [style.--enter-delay]="200 + $index * 55 + 'ms'" aria-hidden="true">
+                    @if (token.accent) {
+                      <span class="accent-italic">@for (ch of chars(token.text); track $index) {<span class="hero-letter">{{ ch }}</span>}</span>
+                    } @else {
+                      {{ token.text }}
+                    }
+                  </span>
+                }
+                {{ ' ' }}
+              }
+            </h1>
+
+            <div class="mt-auto flex flex-col gap-6 pt-10">
+              <p class="rise-in max-w-md leading-relaxed text-white/70" style="--enter-delay: 900ms">{{ hero.bio }}</p>
+              <div class="rise-in flex flex-wrap gap-3" style="--enter-delay: 1000ms">
+                <a href="#projects" (click)="jump.emit({ id: 'projects', event: $event })" appMagnetic [magneticStrength]="5" class="btn btn-paper">
+                  View my work
+                  <app-icon name="arrow-down" sizeClass="nudge-down h-4 w-4" />
+                </a>
+                <button
+                  type="button"
+                  appMagnetic
+                  [magneticStrength]="4"
+                  class="btn btn-ghost group/cv"
+                  (click)="cvRequested.emit()"
+                  [attr.aria-disabled]="!hasCv"
+                  [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
+                >
+                  Download CV
+                  <app-icon name="download" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cv:translate-y-0.5" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- What I build, bio, actions -->
-        <div class="flex flex-col gap-6 lg:col-span-7">
-          <p
-            class="rise-in min-h-[2.6em] max-w-xl lg:min-h-0 text-[clamp(20px,1.9vw,26px)] font-medium leading-snug tracking-[-0.015em] text-fg"
-            style="--enter-delay: 480ms"
-            [attr.aria-label]="'I build ' + phrases.join(', ') + '.'"
-          >
-            <span aria-hidden="true">
-              I build
-              <span class="relative text-accent">{{ typed() }}<span class="type-caret ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[0.12em] bg-accent"></span></span>
-            </span>
-          </p>
-          <p class="rise-in max-w-lg leading-relaxed text-muted" style="--enter-delay: 560ms">
-            {{ hero.bio }}
-          </p>
-          <div class="rise-in flex flex-wrap gap-3" style="--enter-delay: 640ms">
-            <a href="#projects" appMagnetic [magneticStrength]="5" class="btn btn-filled group/cta">
-              View my work
-              <app-icon name="arrow-down" sizeClass="nudge-down h-4 w-4" />
-            </a>
-            <button
-              type="button"
-              appMagnetic
-              [magneticStrength]="4"
-              class="btn btn-ghost group/cv"
-              (click)="cvRequested.emit()"
-              [attr.aria-disabled]="!hasCv"
-              [title]="hasCv ? 'Download my CV' : 'CV coming soon'"
-            >
-              Download CV
-              <app-icon name="download" sizeClass="h-4 w-4 transition-transform duration-300 group-hover/cv:translate-y-0.5" />
-            </button>
+          <!-- Portrait rising from the bottom edge of the panel. -->
+          <div class="relative -mb-7 -mr-7 self-end sm:-mb-10 sm:-mr-10 lg:col-span-4 lg:-mb-14 lg:mr-0">
+            <div class="hero-portrait unveil-up mx-auto w-[min(78vw,340px)] lg:w-full" style="--enter-delay: 300ms">
+              <div class="arch relative aspect-[3/4] overflow-hidden rounded-b-none bg-white/5">
+                <img
+                  [src]="images.hero"
+                  alt="Portrait of Fatma Nassib Abdallah"
+                  class="settle-in h-full w-full object-cover object-[center_18%]"
+                  style="--enter-delay: 300ms"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Scroll cue -->
-      <a
-        href="#about"
-        class="scroll-cue rise-in mono absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase text-muted-soft transition-colors hover:text-accent md:flex"
-        style="--enter-delay: 900ms"
-        aria-label="Scroll to About"
-      >
-        <span class="relative h-9 w-[22px] rounded-full border border-current">
-          <span class="scroll-dot absolute left-1/2 top-2 h-1.5 w-1 -translate-x-1/2 rounded-full bg-accent"></span>
-        </span>
-        Scroll
-      </a>
+      <!-- Start here: a short tour, with live numbers. -->
+      <nav aria-label="Start here" class="rise-in grid gap-3 sm:grid-cols-3" style="--enter-delay: 1150ms">
+        @for (card of tour; track card.id) {
+          <a
+            [href]="'#' + card.id"
+            (click)="jump.emit({ id: card.id, event: $event })"
+            class="tour-card group flex items-center gap-4 rounded-[22px] border border-line bg-surface/40 p-4 transition-[background-color,border-color,transform] duration-500 ease-[var(--ease-out-quart)] hover:-translate-y-1 hover:border-panel hover:bg-panel hover:text-panel-fg"
+          >
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition-colors duration-500 group-hover:bg-accent-soft group-hover:text-panel">
+              <app-icon [name]="card.icon" [sizeClass]="'h-5 w-5 ' + card.motion" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="mono block text-[10px] uppercase text-muted-soft transition-colors duration-500 group-hover:text-panel-fg/60">{{ card.kicker }}</span>
+              <span class="block truncate font-semibold">{{ card.title }}</span>
+            </span>
+            <app-icon name="arrow-up-right" sizeClass="h-4 w-4 shrink-0 opacity-50 transition-[transform,opacity] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+          </a>
+        }
+      </nav>
     </section>
   `,
 })
 export class Hero {
   protected readonly hero = HERO;
   protected readonly images = IMAGES;
-  protected readonly profile = PROFILE;
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
   readonly cvRequested = output<void>();
+  /** Asks the shell to scroll, so its offset is respected. */
+  readonly jump = output<{ id: string; event: Event }>();
 
-  /** The name as three lines of letters, so each letter can react on hover. */
-  protected readonly nameLines = ['Fatma', 'Nassib', 'Abdallah.'].map((text) => ({ text, chars: [...text] }));
+  /** "Hi, I'm Fatma. I build [phone] apps and keep [shield] networks safe." */
+  protected readonly tokens: readonly Token[] = [
+    { text: 'Hi,' },
+    { text: 'I’m' },
+    { text: 'Fatma.', accent: true },
+    { text: 'I' },
+    { text: 'build' },
+    { pill: 'smartphone', motion: 'pill-tilt', label: '' },
+    { text: 'apps' },
+    { text: 'and' },
+    { text: 'keep' },
+    { pill: 'shield-check', motion: 'pill-beat', label: '' },
+    { text: 'networks' },
+    { text: 'safe.' },
+  ];
+  protected readonly sentence = this.tokens
+    .filter((t): t is { text: string } => 'text' in t)
+    .map((t) => t.text)
+    .join(' ');
 
-  /** Typewriter: what I build, typed, held, erased, next. */
-  protected readonly phrases = HERO.builds;
-  protected readonly typed = signal<string>(HERO.builds[0]);
-
-  constructor() {
-    const view = typeof window === 'undefined' ? null : window;
-    if (!view || view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
-    let phrase = 0;
-    let length = this.phrases[0].length;
-    let deleting = true;
-    let timer: ReturnType<typeof setTimeout>;
-
-    const step = () => {
-      if (deleting) {
-        length--;
-        if (length === 0) {
-          deleting = false;
-          phrase = (phrase + 1) % this.phrases.length;
-        }
-      } else {
-        length++;
-      }
-      this.typed.set(this.phrases[phrase].slice(0, length));
-
-      const done = !deleting && length === this.phrases[phrase].length;
-      if (done) {
-        deleting = true;
-      }
-      timer = setTimeout(step, done ? 2200 : deleting ? 35 : 75);
-    };
-
-    // Let the first phrase sit while the name finishes arriving.
-    timer = setTimeout(step, 3200);
-    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+  protected chars(text: string): string[] {
+    return [...text];
   }
+
+  protected readonly tour: readonly { id: string; kicker: string; title: string; icon: IconName; motion: string }[] = [
+    { id: 'projects', kicker: `${PROJECTS.length} projects`, title: `Start with ${PROJECTS[0].title}`, icon: 'smartphone', motion: 'tour-wiggle' },
+    { id: 'experience', kicker: `${EXPERIENCE.length} roles`, title: 'Where I’ve worked', icon: 'briefcase', motion: 'tour-hop' },
+    { id: 'certifications', kicker: `${CERTIFICATIONS.length} certificates`, title: 'What I’ve trained in', icon: 'award', motion: 'tour-pulse' },
+  ];
 }

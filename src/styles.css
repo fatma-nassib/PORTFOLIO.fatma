@@ -1484,3 +1484,30 @@ html.is-intro .unveil-up {
 @media (prefers-reduced-motion: reduce) {
   .type-caret { animation: none; }
 }
+
+/* ==================================================================
+   Hero poster: pills inside the sentence, tour cards.
+   ================================================================== */
+.hero-pill {
+  transition: width 500ms var(--ease-out-quart), background-color 300ms ease;
+}
+
+.hero-pill:hover {
+  width: 2em;
+  background: var(--color-accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill-tilt { animation: pill-tilt 3.2s ease-in-out infinite; }
+  .pill-beat { animation: tile-pulse 2.4s ease-in-out 1s infinite; }
+  .tour-card:hover .tour-wiggle { animation: wiggle 500ms ease-in-out; }
+  .tour-card:hover .tour-hop { animation: chip-hop 700ms var(--ease-out-quart); }
+  .tour-card:hover .tour-pulse { animation: tile-pulse 900ms ease-in-out; }
+}
+
+@keyframes pill-tilt {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(0); }
+}

@@ -140,7 +140,8 @@ export const HERO = {
   roles: 'Web and mobile development, cybersecurity, and networking.',
   /** Typed one after another in the hero: "I build …". */
   builds: ['web apps', 'mobile apps', 'secure networks', 'tools that catch mistakes'],
-  bio: 'A Computer Science graduate from Dar es Salaam who enjoys tidy code, clear screens and the moment a stubborn bug finally makes sense. Have a look around, I made it for you.',
+  eyebrow: 'Software developer in Dar es Salaam',
+  bio: 'Fresh out of the University of Dar es Salaam with real work behind me: a ride-sharing app, tools for health data, and plenty of bugs squashed along the way.',
   /** Light-theme hero: stamped headline broken into fixed lines. */
   headline: ['Building', 'software', 'that carries'],
   headlineTail: 'weight.',
