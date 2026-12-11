@@ -203,7 +203,7 @@ const HAT_MS = 5000;
         </div>
 
         <!-- Shortcuts into the site, with live numbers. -->
-        <nav aria-label="Start here" class="rise-in grid gap-3 sm:grid-cols-3 lg:col-span-12" style="--enter-delay: 800ms">
+        <nav aria-label="Start here" class="rise-in grid gap-3 lg:col-span-12 lg:grid-cols-3" style="--enter-delay: 800ms">
           @for (card of tour; track card.id) {
             <a
               [href]="'#' + card.id"
