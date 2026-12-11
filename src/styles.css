@@ -1151,3 +1151,96 @@ html.is-intro .unveil-up {
     transform: rotate(1.5deg);
   }
 }
+
+/* ==================================================================
+   Projects, alive: cross-fading slideshow, hover scroll, cursor
+   bubble, dot progress and a page-load bar on arrival.
+   ================================================================== */
+.shot {
+  opacity: 0;
+  transition:
+    opacity 900ms var(--ease-out-quart),
+    transform 1400ms var(--ease-out-quart),
+    object-position 6s ease-in-out;
+  transform: scale(1.06);
+}
+
+.shot.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor-bubble {
+  opacity: 0;
+  transform: translate3d(var(--mx, 0), var(--my, 0), 0) scale(0.3);
+  transition:
+    opacity 250ms ease,
+    transform 250ms var(--ease-out-quart);
+}
+
+.shot-stage:hover .cursor-bubble {
+  opacity: 1;
+  transform: translate3d(var(--mx, 0), var(--my, 0), 0) scale(1);
+}
+
+/* Without a hover-capable pointer the bubble just never shows. */
+@media (hover: none) {
+  .cursor-bubble {
+    display: none;
+  }
+
+  .shot-stage button {
+    cursor: zoom-in;
+  }
+}
+
+.dot-fill {
+  animation: dot-fill 4500ms linear both;
+}
+
+.dot-fill.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes dot-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.load-bar {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hover: the shot scrolls slowly down, like someone browsing. */
+  .shot-stage:hover .shot.is-active {
+    object-position: center bottom;
+    transform: scale(1.02);
+  }
+
+  @supports (animation-timeline: view()) {
+    .load-bar {
+      animation: load-bar linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes load-bar {
+  0% { transform: scaleX(0); opacity: 1; }
+  80% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    transition: opacity 200ms linear;
+    transform: none;
+  }
+
+  .dot-fill {
+    animation: none;
+  }
+}

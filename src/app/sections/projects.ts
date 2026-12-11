@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   Injector,
@@ -74,9 +75,13 @@ type ProjectFilter = ProjectCategory | 'all';
             <!-- Editorial row; the image swaps sides on alternate rows. -->
             <article class="group grid items-center gap-8 border-t border-line pt-10 lg:grid-cols-12 lg:gap-14 lg:pt-14">
               <div class="relative min-w-0 lg:col-span-7" [class.lg:order-2]="i % 2 === 0">
-                <div class="browser sd-unveil overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_30px_60px_-40px_rgb(20_26_51/0.45)]">
-                  <!-- Browser chrome: traffic lights and the real address. -->
-                  <div class="flex items-center gap-3 border-b border-line bg-canvas/70 px-4 py-2.5" aria-hidden="true">
+                <div
+                  class="browser sd-unveil overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_30px_60px_-40px_rgb(20_26_51/0.45)]"
+                  (mouseenter)="paused.set(project.title)"
+                  (mouseleave)="paused.set(null)"
+                >
+                  <!-- Browser chrome: traffic lights, the real address, and a load bar. -->
+                  <div class="relative flex items-center gap-3 border-b border-line bg-canvas/70 px-4 py-2.5" aria-hidden="true">
                     <span class="flex gap-1.5">
                       <span class="dot h-2.5 w-2.5 rounded-full bg-line-strong/30"></span>
                       <span class="dot h-2.5 w-2.5 rounded-full bg-line-strong/30"></span>
@@ -86,51 +91,73 @@ type ProjectFilter = ProjectCategory | 'all';
                       <app-icon [name]="project.url ? 'lock' : 'server'" sizeClass="h-3 w-3 shrink-0" />
                       <span class="truncate">{{ address(project) }}</span>
                     </span>
+                    <span class="load-bar absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent"></span>
                   </div>
-                <div class="relative aspect-[16/10] overflow-hidden">
-                  @if (project.images?.length) {
-                    @let shot = project.images![shotIndex(project)];
-                    <button
-                      type="button"
-                      class="block h-full w-full cursor-zoom-in"
-                      (click)="openLightbox(project, shotIndex(project))"
-                      [attr.aria-label]="'Enlarge screenshot: ' + shot.alt"
-                    >
-                      <img
-                        [src]="shot.src"
-                        [alt]="shot.alt"
-                        loading="lazy"
-                        decoding="async"
-                        class="h-full w-full object-cover object-top transition-transform duration-[1.2s] ease-[var(--ease-out-quart)] group-hover:scale-[1.04]"
-                      />
-                    </button>
 
-                    @if (project.images!.length > 1) {
-                      <div class="absolute bottom-3 right-3 flex gap-1.5 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-sm">
+                  <div class="shot-stage relative aspect-[16/10] overflow-hidden" (mousemove)="trackCursor($event)">
+                    @if (project.images?.length) {
+                      <button
+                        type="button"
+                        class="block h-full w-full cursor-none"
+                        (click)="openLightbox(project, shotIndex(project))"
+                        [attr.aria-label]="'Enlarge screenshot: ' + project.images![shotIndex(project)].alt"
+                      >
+                        <!-- All shots stacked; the active one fades and settles in. -->
                         @for (img of project.images; track img.src; let k = $index) {
-                          <button
-                            type="button"
-                            (click)="setShot(project, k)"
-                            class="h-2 rounded-full transition-all duration-300"
-                            [class]="k === shotIndex(project) ? 'w-5 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'"
-                            [attr.aria-label]="'Show screenshot ' + (k + 1) + ' of ' + project.images!.length"
-                            [attr.aria-pressed]="k === shotIndex(project)"
-                          ></button>
+                          <img
+                            [src]="img.src"
+                            [alt]="k === shotIndex(project) ? img.alt : ''"
+                            loading="lazy"
+                            decoding="async"
+                            class="shot absolute inset-0 h-full w-full object-cover object-top"
+                            [class.is-active]="k === shotIndex(project)"
+                          />
                         }
+                      </button>
+
+                      <!-- Cursor bubble. -->
+                      <span class="cursor-bubble mono pointer-events-none absolute left-0 top-0 z-10 grid h-20 w-20 place-items-center rounded-full bg-accent text-[10px] uppercase text-white shadow-lg" aria-hidden="true">
+                        <span class="flex flex-col items-center gap-1">
+                          <app-icon name="zoom-in" sizeClass="h-4 w-4" />
+                          View
+                        </span>
+                      </span>
+
+                      @if (project.images!.length > 1) {
+                        <div class="absolute bottom-3 right-3 z-20 flex gap-1.5 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-sm">
+                          @for (img of project.images; track img.src; let k = $index) {
+                            <button
+                              type="button"
+                              (click)="setShot(project, k)"
+                              class="relative h-2 overflow-hidden rounded-full transition-all duration-300"
+                              [class]="k === shotIndex(project) ? 'w-6 bg-white/35' : 'w-2 bg-white/50 hover:bg-white/80'"
+                              [attr.aria-label]="'Show screenshot ' + (k + 1) + ' of ' + project.images!.length"
+                              [attr.aria-pressed]="k === shotIndex(project)"
+                            >
+                              @if (k === shotIndex(project)) {
+                                @for (tick of [ticks()]; track tick) {
+                                  <span
+                                    class="dot-fill absolute inset-0 origin-left rounded-full bg-white"
+                                    [class.is-paused]="paused() === project.title || !autoplay"
+                                  ></span>
+                                }
+                              }
+                            </button>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <div
+                        class="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle,var(--color-line)_1px,transparent_1px)] [background-size:18px_18px] p-6 text-center"
+                        aria-hidden="true"
+                      >
+                        <span class="font-display text-7xl italic text-accent">{{ initials(project.title) }}</span>
+                        <span class="mono text-[10px] uppercase text-muted-soft">
+                          {{ project.url ? 'Screenshots coming soon' : 'Internal tool, no public preview' }}
+                        </span>
                       </div>
                     }
-                  } @else {
-                    <div
-                      class="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle,var(--color-line)_1px,transparent_1px)] [background-size:18px_18px] p-6 text-center"
-                      aria-hidden="true"
-                    >
-                      <span class="font-display text-7xl italic text-accent">{{ initials(project.title) }}</span>
-                      <span class="mono text-[10px] uppercase text-muted-soft">
-                        {{ project.url ? 'Screenshots coming soon' : 'Internal tool, no public preview' }}
-                      </span>
-                    </div>
-                  }
-                </div>
+                  </div>
                 </div>
               </div>
 
@@ -144,7 +171,7 @@ type ProjectFilter = ProjectCategory | 'all';
                 </h3>
                 <p class="mono mt-3 text-[11px] uppercase text-accent">{{ project.subtitle }}</p>
                 <p class="mt-5 leading-relaxed text-muted">{{ project.description }}</p>
-                <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
+                <ul appStagger [staggerGap]="40" class="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
                   @for (tech of project.stack; track tech) {
                     <li class="tag mono text-[11px] text-muted">{{ tech }}</li>
                   }
@@ -274,6 +301,11 @@ export class Projects {
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('lightboxDialog');
 
   constructor() {
+    if (this.autoplay) {
+      const timer = setInterval(() => this.advance(), this.slideMs);
+      inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
+
     // Replays the entrance after a filter switch. The directive timings are read
     // untracked, so only the filter itself triggers a run; the empty read forces
     // the cards in and the write on the next tick lets the directive fade them
@@ -351,6 +383,40 @@ export class Projects {
 
   protected setShot(project: Project, index: number): void {
     this.shots.update((current) => ({ ...current, [project.title]: index }));
+    this.ticks.update((n) => n + 1);
+  }
+
+  /** Slideshow: every project with several shots advances on its own. */
+  private readonly slideMs = 4500;
+  protected readonly autoplay =
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Project under the pointer; its slideshow holds still. */
+  protected readonly paused = signal<string | null>(null);
+  /** Bumped on every advance so the dot's fill animation restarts. */
+  protected readonly ticks = signal(0);
+
+  private advance(): void {
+    if (this.lightbox()) return;
+    const held = this.paused();
+    this.shots.update((current) => {
+      const next = { ...current };
+      for (const project of this.visibleProjects()) {
+        const total = project.images?.length ?? 0;
+        if (total > 1 && project.title !== held) {
+          next[project.title] = ((current[project.title] ?? 0) + 1) % total;
+        }
+      }
+      return next;
+    });
+    this.ticks.update((n) => n + 1);
+  }
+
+  /** Moves the "View" bubble to the pointer, without a change-detection pass per pixel. */
+  protected trackCursor(event: MouseEvent): void {
+    const stage = event.currentTarget as HTMLElement;
+    const box = stage.getBoundingClientRect();
+    stage.style.setProperty('--mx', `${event.clientX - box.left - 40}px`);
+    stage.style.setProperty('--my', `${event.clientY - box.top - 40}px`);
   }
 
   protected initials(title: string): string {
