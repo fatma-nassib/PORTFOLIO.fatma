@@ -97,7 +97,7 @@ type ProjectFilter = ProjectCategory | 'all';
                   @if (cover) {
                     <button
                       type="button"
-                      class="group/img relative overflow-hidden rounded-2xl border border-white/10 cursor-zoom-in"
+                      class="sd-unveil group/img relative overflow-hidden rounded-2xl border border-white/10 cursor-zoom-in"
                       (click)="openLightbox(project, 0)"
                       [attr.aria-label]="'Enlarge screenshot: ' + cover.alt"
                     >
@@ -136,7 +136,7 @@ type ProjectFilter = ProjectCategory | 'all';
             <!-- Editorial row; the image swaps sides on alternate rows. -->
             <article class="group grid items-center gap-8 border-t border-line pt-10 lg:grid-cols-12 lg:gap-14 lg:pt-14">
               <div class="relative lg:col-span-7" [class.lg:order-2]="i % 2 === 0">
-                <div class="relative aspect-[16/10] overflow-hidden rounded-[24px] border border-line bg-surface">
+                <div class="sd-unveil relative aspect-[16/10] overflow-hidden rounded-[24px] border border-line bg-surface">
                   @if (project.images?.length) {
                     @let shot = project.images![shotIndex(project)];
                     <button

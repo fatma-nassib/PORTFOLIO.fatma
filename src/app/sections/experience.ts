@@ -21,7 +21,7 @@ import { Icon } from '../shared/icon';
 
       <ol appStagger [staggerGap]="90" class="border-b border-line">
         @for (job of experience; track job.role + job.company) {
-          <li class="group grid gap-4 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10">
+          <li class="rule-draw group grid gap-4 py-8 md:grid-cols-12 md:gap-8 md:py-10">
             <div class="mono flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase text-muted-soft md:col-span-3 md:flex-col md:pt-1">
               <span class="text-fg/80">{{ job.period }}</span>
               <span>{{ job.location }}</span>

@@ -1,34 +1,31 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Editorial section heading: a mono index and label over a hairline rule,
- * then a serif title whose last words (`accent`) are set in clay italic.
- * The subtitle sits to the right on wide screens, like a standfirst.
+ * Editorial section heading: a large outlined numeral beside the label and a
+ * serif title whose last words (`accent`) are set in italic accent colour,
+ * with the subtitle beneath it as a standfirst.
+ * Colours come from tokens, so it works on cream and inside colour bands.
  */
 @Component({
   selector: 'app-section-heading',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-8 md:gap-10">
-      <div class="flex items-center gap-4 text-muted-soft">
-        @if (index()) {
-          <span class="eyebrow text-accent">({{ index() }})</span>
-        }
+    <div class="flex items-start gap-5 border-t border-line pt-8 md:gap-8">
+      @if (index()) {
+        <span class="numeral shrink-0 text-[clamp(64px,8vw,120px)]" aria-hidden="true">{{ index() }}</span>
+      }
+      <div class="flex min-w-0 flex-col gap-4">
         <span class="eyebrow text-muted">{{ eyebrow() || text() }}</span>
-        <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
-      </div>
-
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">
         <h2 class="screamer size-heading">
-          {{ text() }}
-          @if (accent()) {
-            <span class="accent-italic">{{ accent() }}</span>
-          }
+          <span class="title-mask"><span>
+            {{ text() }}
+            @if (accent()) {
+              <span class="accent-italic">{{ accent() }}</span>
+            }
+          </span></span>
         </h2>
         @if (subtitle()) {
-          <p class="max-w-md text-body-lg leading-relaxed text-muted lg:justify-self-end lg:pb-3">
-            {{ subtitle() }}
-          </p>
+          <p class="mt-2 max-w-xl text-body-lg leading-relaxed text-muted">{{ subtitle() }}</p>
         }
       </div>
     </div>
@@ -36,7 +33,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class SectionHeading {
   readonly text = input.required<string>();
-  /** Trailing words set in italic clay, e.g. text="Selected" accent="work". */
+  /** Trailing words set in italic accent colour, e.g. text="Selected" accent="work". */
   readonly accent = input<string>('');
   readonly subtitle = input<string>('');
   /** Small mono label; defaults to the title. */

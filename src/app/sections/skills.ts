@@ -4,12 +4,13 @@ import { SKILL_GROUPS } from '../data/portfolio.data';
 import { SectionHeading } from '../shared/section-heading';
 import { Stagger } from '../shared/stagger.directive';
 
-/** Skills as an editorial index: one ruled row per discipline. */
+/** Skills as an editorial index on a full-width navy band: one ruled row per discipline. */
 @Component({
   selector: 'app-skills',
   imports: [SectionHeading, Stagger],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <div class="panel-ink">
     <section id="skills" class="page-section">
       <app-section-heading
         text="Skills &"
@@ -22,7 +23,7 @@ import { Stagger } from '../shared/stagger.directive';
       <ol appStagger [staggerGap]="90" class="border-b border-line">
         @for (group of groups; track group.title) {
           <li
-            class="group relative isolate grid gap-5 border-t border-line py-8 transition-colors duration-500 md:grid-cols-12 md:gap-8 md:py-10"
+            class="rule-draw group relative isolate grid gap-5 py-8 transition-colors duration-500 md:grid-cols-12 md:gap-8 md:py-10"
           >
             <!-- Hover wash -->
             <span
@@ -39,7 +40,7 @@ import { Stagger } from '../shared/stagger.directive';
               <p class="mt-2 text-sm text-muted">{{ group.summary }}</p>
             </div>
 
-            <ul class="flex flex-wrap content-start gap-2 md:col-span-7 md:pt-2">
+            <ul appStagger [staggerGap]="35" [staggerStart]="150" class="flex flex-wrap content-start gap-2 md:col-span-7 md:pt-2">
               @for (skill of group.skills; track skill.name) {
                 <li
                   class="tag bg-canvas/60 text-fg/85 transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-canvas"
@@ -52,6 +53,7 @@ import { Stagger } from '../shared/stagger.directive';
         }
       </ol>
     </section>
+    </div>
   `,
 })
 export class Skills {

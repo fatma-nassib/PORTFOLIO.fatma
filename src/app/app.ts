@@ -3,16 +3,16 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 
-import { NAV_ITEMS, PROFILE } from './data/portfolio.data';
+import { IMAGES, NAV_ITEMS, PROFILE } from './data/portfolio.data';
 import { Icon } from './shared/icon';
 import { ThemeService } from './shared/theme.service';
 import { ThemeToggle } from './shared/theme-toggle';
 import { Reveal } from './shared/reveal.directive';
-import { Magnetic } from './shared/magnetic.directive';
 import { About } from './sections/about';
 import { Certifications } from './sections/certifications';
 import { Contact } from './sections/contact';
@@ -28,7 +28,6 @@ import { Skills } from './sections/skills';
     Icon,
     ThemeToggle,
     Reveal,
-    Magnetic,
     Hero,
     About,
     Experience,
@@ -57,64 +56,30 @@ import { Skills } from './sections/skills';
       </div>
     }
 
+    <!-- Phones: a slim top bar and a full-screen menu. -->
     <header
-      class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500"
+      class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 md:hidden"
       [class.border-b]="scrolledPast()"
       [class.border-line-soft]="scrolledPast()"
-      [class.bg-canvas/80]="scrolledPast() && !menuOpen()"
+      [class.bg-canvas/85]="scrolledPast() && !menuOpen()"
       [class.backdrop-blur-xl]="scrolledPast()"
       (keydown.escape)="menuOpen.set(false)"
     >
-      <div class="section-shell mx-auto flex max-w-7xl items-center justify-between gap-4 py-4">
+      <div class="section-shell flex items-center justify-between gap-4 py-4">
         <a
           href="#home"
           (click)="scrollTo('home', $event)"
-          class="group flex items-center gap-3"
+          class="flex items-center gap-3"
           aria-label="Fatma Nassib Abdallah, back to top"
         >
-          <span
-            class="arch grid h-10 w-9 place-items-center bg-fg font-display text-xl italic leading-none text-canvas transition-colors duration-300 group-hover:bg-accent"
-            aria-hidden="true"
-          >fn</span>
-          <span class="hidden leading-tight sm:block">
-            <span class="block text-[15px] font-semibold tracking-[-0.01em]">{{ name }}</span>
-            <span class="mono block text-[10px] uppercase text-muted-soft">Software · Security · Networks</span>
-          </span>
+          <span class="arch grid h-10 w-9 place-items-center bg-fg font-display text-xl italic leading-none text-canvas" aria-hidden="true">fn</span>
+          <span class="text-[15px] font-semibold tracking-[-0.01em]">{{ name }}</span>
         </a>
-
-        <nav aria-label="Primary" class="hidden xl:block">
-          <ul class="flex items-center gap-0.5 rounded-full border border-line-soft bg-canvas/60 p-1 backdrop-blur">
-            @for (item of sectionLinks; track item.id) {
-              <li>
-                <a
-                  [attr.href]="'#' + item.id"
-                  (click)="scrollTo(item.id, $event)"
-                  class="nav-link"
-                  [class.is-active]="activeSection() === item.id"
-                  [attr.aria-current]="activeSection() === item.id ? 'true' : null"
-                >
-                  {{ item.label }}
-                </a>
-              </li>
-            }
-          </ul>
-        </nav>
-
         <div class="flex items-center gap-2">
           <app-theme-toggle />
-          <a
-            href="#contact"
-            appMagnetic
-            [magneticStrength]="4"
-            (click)="scrollTo('contact', $event)"
-            class="btn btn-filled hidden px-5 py-2.5 text-caption sm:inline-flex"
-          >
-            Let’s talk
-            <app-icon name="arrow-up-right" sizeClass="h-4 w-4" />
-          </a>
           <button
             type="button"
-            class="grid h-11 w-11 place-items-center rounded-full border border-line text-fg transition hover:border-fg xl:hidden"
+            class="grid h-11 w-11 place-items-center rounded-full border border-line text-fg transition hover:border-fg"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="site-menu"
             aria-label="Toggle navigation"
@@ -125,17 +90,9 @@ import { Skills } from './sections/skills';
         </div>
       </div>
 
-      <!-- Reading progress -->
-      <span
-        class="absolute inset-x-0 bottom-0 h-px origin-left bg-accent transition-opacity duration-300"
-        [style.transform]="'scaleX(' + progress() + ')'"
-        [style.opacity]="scrolledPast() ? 1 : 0"
-        aria-hidden="true"
-      ></span>
-
       @if (menuOpen()) {
-        <div id="site-menu" class="h-[calc(100svh-4.75rem)] overflow-y-auto border-t border-line-soft bg-canvas xl:hidden">
-          <nav aria-label="Mobile" class="section-shell mx-auto flex max-w-7xl flex-col py-6">
+        <div id="site-menu" class="h-[calc(100svh-4.75rem)] overflow-y-auto border-t border-line-soft bg-canvas">
+          <nav aria-label="Mobile" class="section-shell flex flex-col py-6">
             @for (item of sectionLinks; track item.id) {
               <a
                 [attr.href]="'#' + item.id"
@@ -153,7 +110,84 @@ import { Skills } from './sections/skills';
       }
     </header>
 
-    <main id="main" class="bg-canvas text-fg">
+    <!-- Tablet and up: the contents panel at the side. -->
+    <aside
+      class="panel-ink fixed bottom-4 left-4 top-4 z-50 hidden w-[208px] flex-col overflow-y-auto rounded-[28px] p-5 md:flex"
+      aria-label="Site"
+    >
+      <a
+        href="#home"
+        (click)="scrollTo('home', $event)"
+        class="group flex items-center gap-3"
+        aria-label="Fatma Nassib Abdallah, back to top"
+      >
+        <span class="arch h-[52px] w-11 shrink-0 bg-white/10">
+          <img [src]="images.avatar" alt="" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        </span>
+        <span class="min-w-0 leading-tight">
+          <span class="block text-[14px] font-semibold">Fatma Nassib</span>
+          <span class="block text-[14px] font-semibold">Abdallah</span>
+        </span>
+      </a>
+
+      <p class="mono mt-4 text-[10px] uppercase leading-relaxed text-muted-soft">Software · Security<br />Networks · Data</p>
+
+      <nav aria-label="Contents" class="mt-7 border-t border-line pt-5">
+        <p class="eyebrow mb-3 text-muted-soft">Contents</p>
+        <ul class="relative flex flex-col">
+          <!-- One marker that glides to the active row (rows are 36px tall). -->
+          <span
+            class="pointer-events-none absolute left-0 top-0 h-9 w-full rounded-lg bg-white/[0.06] transition-[transform,opacity] duration-700 ease-[var(--ease-out-expo)]"
+            [style.transform]="'translateY(' + activeIndex() * 36 + 'px)'"
+            [style.opacity]="activeIndex() < 0 ? 0 : 1"
+            aria-hidden="true"
+          >
+            <span class="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent"></span>
+          </span>
+          @for (item of sectionLinks; track item.id) {
+            <li>
+              <a
+                [attr.href]="'#' + item.id"
+                (click)="scrollTo(item.id, $event)"
+                class="group relative flex h-9 items-center gap-3 pl-4 text-[14px] transition-colors duration-300"
+                [class.text-fg]="activeSection() === item.id"
+                [class.text-muted]="activeSection() !== item.id"
+                [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+              >
+                <span class="mono text-[10px] text-accent">{{ pad($index + 1) }}</span>
+                <span class="transition-transform duration-300 group-hover:translate-x-1 group-hover:text-fg">{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <div class="mt-auto flex flex-col gap-4 pt-6">
+        <div>
+          <div class="mono mb-2 flex justify-between text-[10px] uppercase text-muted-soft">
+            <span>Read</span>
+            <span>{{ percent() }}%</span>
+          </div>
+          <div class="h-px bg-line">
+            <div class="h-px origin-left bg-accent" [style.transform]="'scaleX(' + progress() + ')'"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <app-theme-toggle />
+          <a
+            href="#contact"
+            (click)="scrollTo('contact', $event)"
+            class="btn btn-paper flex-1 px-3 py-2.5 text-[13px]"
+          >
+            Let’s talk
+            <app-icon name="arrow-up-right" sizeClass="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main" class="bg-canvas text-fg md:pl-[224px]">
       <app-hero (cvRequested)="onCvRequested()" />
       <app-about appReveal />
       <app-skills appReveal />
@@ -162,19 +196,19 @@ import { Skills } from './sections/skills';
       <app-certifications appReveal (certificateOpened)="onCertificateOpened($event.name)" />
       <app-interests appReveal />
       <app-contact appReveal />
-    </main>
 
-    <footer class="section-shell mx-auto max-w-7xl pb-10 pt-4">
-      <div class="mb-10 h-px bg-line" aria-hidden="true"></div>
-      <p class="screamer select-none text-center text-[clamp(44px,10.5vw,168px)] leading-none text-fg/90" aria-hidden="true">
-        Fatma <span class="accent-italic">Nassib</span> Abdallah
-      </p>
-      <div class="mono mt-10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase text-muted-soft">
-        <span>© {{ year }} {{ name }}</span>
-        <span>Built with Angular &amp; Tailwind · Dar es Salaam</span>
-        <a href="#home" (click)="scrollTo('home', $event)" class="link-draw text-fg">Back to top ↑</a>
-      </div>
-    </footer>
+      <footer class="section-shell mx-auto max-w-7xl pb-10 pt-4">
+        <div class="mb-10 h-px bg-line" aria-hidden="true"></div>
+        <p class="screamer select-none text-center text-[clamp(40px,8.5vw,150px)] leading-none text-fg/90" aria-hidden="true">
+          Fatma <span class="accent-italic">Nassib</span> Abdallah
+        </p>
+        <div class="mono mt-10 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase text-muted-soft">
+          <span>© {{ year }} {{ name }}</span>
+          <span>Built with Angular &amp; Tailwind · Dar es Salaam</span>
+          <a href="#home" (click)="scrollTo('home', $event)" class="link-draw text-fg">Back to top ↑</a>
+        </div>
+      </footer>
+    </main>
 
     <!-- Toast -->
     <div class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
@@ -191,12 +225,18 @@ export class App implements OnInit, OnDestroy {
   protected readonly themes = inject(ThemeService);
   protected readonly navItems = NAV_ITEMS;
   protected readonly name = PROFILE.name;
+  protected readonly images = IMAGES;
   protected readonly menuOpen = signal(false);
   protected readonly activeSection = signal('home');
   protected readonly toast = signal('');
   protected readonly scrolledPast = signal(false);
   /** 0 to 1 down the page; drives the hairline under the header. */
   protected readonly progress = signal(0);
+  /** Row of the active section in the contents list; -1 on the hero. */
+  protected readonly activeIndex = computed(() =>
+    this.sectionLinks.findIndex((item) => item.id === this.activeSection()),
+  );
+  protected readonly percent = computed(() => Math.round(this.progress() * 100));
   /** First visit in this tab gets the curtain; reduced motion never does. */
   protected readonly intro = signal(this.shouldPlayIntro());
   protected readonly year = new Date().getFullYear();
@@ -268,7 +308,8 @@ export class App implements OnInit, OnDestroy {
     if (!target) {
       return;
     }
-    const top = id === 'home' ? 0 : target.getBoundingClientRect().top + window.scrollY - 72;
+    const offset = window.innerWidth >= 768 ? 24 : 72;
+    const top = id === 'home' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
     window.scrollTo({ top, behavior: 'smooth' });
   }
 

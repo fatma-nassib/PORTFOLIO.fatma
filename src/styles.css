@@ -292,9 +292,44 @@
     transform: translateY(-3px);
   }
 
-  .panel-ink {
+  /*
+    Colour bands. Each one re-points the semantic tokens, so every utility
+    inside (text-fg, text-muted, border-line, bg-surface...) recolours itself.
+  */
+  .panel-ink,
+  .band-clay {
+    --color-fg: var(--panel-fg);
+    --color-muted: rgb(245 240 230 / 0.72);
+    --color-muted-soft: rgb(245 240 230 / 0.56);
+    --color-line: rgb(245 240 230 / 0.16);
+    --color-line-soft: rgb(245 240 230 / 0.09);
+    --color-line-strong: rgb(245 240 230 / 0.7);
+    --color-surface: rgb(255 255 255 / 0.06);
     background: var(--color-panel);
     color: var(--color-panel-fg);
+  }
+
+  .panel-ink {
+    --color-canvas: var(--panel);
+    --color-accent: var(--clay-soft);
+  }
+
+  /* Terracotta band: fixed clay in both themes, navy as its accent. */
+  .band-clay {
+    --color-canvas: #a94a23;
+    --color-accent: #141a33;
+    background: #a94a23;
+  }
+
+  /* Outlined numeral beside section titles. */
+  .numeral {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    color: transparent;
+    -webkit-text-stroke: 1.2px var(--color-accent);
   }
 
   .panel-ink h2,
@@ -613,5 +648,171 @@ html.is-intro .line-mask > span {
 @media (prefers-reduced-motion: reduce) {
   .intro-curtain {
     display: none;
+  }
+}
+
+/* ==================================================================
+   Motion layer 2: scroll-linked and reveal choreography.
+   Everything here is progressive: without support, or with reduced
+   motion, the page simply shows its final state.
+   ================================================================== */
+
+/* Ruled rows: the top rule is a pseudo-element so it can draw itself in. */
+.rule-draw {
+  position: relative;
+}
+
+.rule-draw::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: left;
+}
+
+/* Section titles rise out of a mask once their section is revealed. */
+.title-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.title-mask > span {
+  display: block;
+}
+
+/* Hero portrait: the arch opens upwards on load. */
+.unveil-up {
+  animation: unveil-up 1400ms var(--ease-out-expo) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@keyframes unveil-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+html.is-intro .unveil-up {
+  animation-play-state: paused;
+}
+
+.animate-marquee-reverse {
+  animation: marquee 46s linear infinite reverse;
+}
+
+/* Outlined marquee words. */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on-scroll .title-mask > span {
+    transform: translate3d(0, 105%, 0);
+    transition: transform 1100ms var(--ease-out-expo) 120ms;
+  }
+
+  .reveal-on-scroll.is-revealed .title-mask > span {
+    transform: none;
+  }
+
+  .reveal-on-scroll .numeral {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+    transition:
+      opacity 1000ms var(--ease-out-quart) 60ms,
+      transform 1200ms var(--ease-out-expo) 60ms;
+  }
+
+  .reveal-on-scroll.is-revealed .numeral {
+    opacity: 1;
+    transform: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Rules draw from the left as each row enters. */
+    .rule-draw::before {
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* Portrait drift: a slow counter-scroll inside the frame. */
+    .sd-parallax {
+      animation: sd-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Screenshots open out from an inset frame. */
+    .sd-unveil {
+      animation: sd-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+
+    /* Lead sentence lights up word by word, driven by the paragraph. */
+    .sd-words {
+      view-timeline-name: --words;
+    }
+
+    .sd-words .word {
+      animation: word-in linear both;
+      animation-timeline: --words;
+      animation-range: var(--from) var(--to);
+    }
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sd-parallax {
+  from {
+    transform: translate3d(0, -5%, 0) scale(1.12);
+  }
+
+  to {
+    transform: translate3d(0, 5%, 0) scale(1.12);
+  }
+}
+
+@keyframes sd-unveil {
+  from {
+    clip-path: inset(9% 7% 9% 7% round 24px);
+    opacity: 0.4;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
+    opacity: 1;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0.18;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unveil-up,
+  .animate-marquee-reverse {
+    animation: none !important;
   }
 }

@@ -6,8 +6,8 @@ import { Magnetic } from '../shared/magnetic.directive';
 
 /**
  * Typographic hero: the name is set large across three lines and slides up out
- * of a mask on load; the portrait sits in an arched frame. A hairline strip
- * closes the fold.
+ * of a mask on load; the portrait sits in an arched frame. A dossier strip
+ * of key facts closes the fold.
  */
 @Component({
   selector: 'app-hero',
@@ -21,16 +21,12 @@ import { Magnetic } from '../shared/magnetic.directive';
     >
 
       <div
-        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-10 pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8 lg:pt-28"
+        class="section-shell relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-x-12 gap-y-10 pb-12 pt-28 md:pt-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8 lg:pt-20"
       >
         <!-- Status + name -->
         <div class="lg:col-span-7">
-          <p
-            class="rise-in mb-6 inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-[13px] text-muted"
-            style="--enter-delay: 80ms"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-            Available for graduate roles
+          <p class="eyebrow rise-in mb-6 text-muted" style="--enter-delay: 80ms">
+            Portfolio — {{ year }}
           </p>
 
           <h1
@@ -47,19 +43,18 @@ import { Magnetic } from '../shared/magnetic.directive';
         </div>
 
         <!-- Portrait -->
-        <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:col-span-5 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end lg:self-center">
-          <div class="arch settle-in relative aspect-[4/5] border border-line bg-surface" style="--enter-delay: 200ms">
-            <img
-              [src]="images.hero"
-              alt="Portrait of Fatma Nassib Abdallah"
-              class="h-full w-full object-cover object-[center_22%]"
-              fetchpriority="high"
-            />
+        <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] md:mx-0 lg:col-span-5 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end lg:self-center">
+          <div class="arch unveil-up relative aspect-[4/5] border border-line bg-surface" style="--enter-delay: 180ms">
+            <div class="sd-parallax h-full w-full">
+              <img
+                [src]="images.hero"
+                alt="Portrait of Fatma Nassib Abdallah"
+                class="settle-in h-full w-full object-cover object-[center_22%]"
+                style="--enter-delay: 180ms"
+                fetchpriority="high"
+              />
+            </div>
           </div>
-
-          <p class="mono mt-4 hidden text-right text-[11px] uppercase text-muted-soft sm:block">
-            B.Sc. Computer Science · UDSM ’26
-          </p>
         </div>
 
         <!-- Roles, bio, actions -->
@@ -97,17 +92,17 @@ import { Magnetic } from '../shared/magnetic.directive';
         </div>
       </div>
 
-      <!-- Closing strip -->
-      <div class="section-shell relative mx-auto w-full max-w-7xl pb-6">
-        <div class="mono flex border-t border-line pt-4 flex-wrap items-center justify-between gap-3 text-[11px] uppercase text-muted-soft">
-          <span>{{ profile.location }}</span>
-          <span class="hidden sm:inline">6.7924° S, 39.2083° E</span>
-          <a href="#about" class="group inline-flex items-center gap-2 text-fg transition-colors hover:text-accent">
-            Scroll
-            <app-icon name="arrow-down" sizeClass="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-          </a>
-        </div>
-      </div>
+      <!-- Dossier: the facts a recruiter scans for, set like a document footer. -->
+      <dl class="section-shell rise-in relative mx-auto grid w-full max-w-7xl grid-cols-1 pb-8 sm:grid-cols-3" style="--enter-delay: 760ms">
+        @for (fact of dossier; track fact.label) {
+          <div class="border-t border-line py-4 pr-4">
+            <dt class="eyebrow text-muted-soft">{{ fact.label }}</dt>
+            <dd class="mt-1.5 text-[15px] font-medium text-fg">
+              {{ fact.value }}
+            </dd>
+          </div>
+        }
+      </dl>
     </section>
   `,
 })
@@ -116,6 +111,13 @@ export class Hero {
   protected readonly images = IMAGES;
   protected readonly profile = PROFILE;
   protected readonly hasCv = PROFILE.cvFile.trim().length > 0;
+
+  protected readonly year = new Date().getFullYear();
+  protected readonly dossier = [
+    { label: 'Based in', value: PROFILE.location },
+    { label: 'Studied', value: 'B.Sc. Computer Science, UDSM ’26' },
+    { label: 'Focus', value: 'Software · Security · Networks' },
+  ];
 
   readonly cvRequested = output<void>();
 }

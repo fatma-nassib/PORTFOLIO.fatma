@@ -4,10 +4,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, output, signal } 
 import { CERTIFICATIONS, type Certification } from '../data/portfolio.data';
 import { SectionHeading } from '../shared/section-heading';
 import { Stagger } from '../shared/stagger.directive';
+import { CountUp } from '../shared/count-up.directive';
 
 @Component({
   selector: 'app-certifications',
-  imports: [SectionHeading, Stagger, NgTemplateOutlet],
+  imports: [SectionHeading, Stagger, NgTemplateOutlet, CountUp],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="certifications" class="page-section">
@@ -24,14 +25,14 @@ import { Stagger } from '../shared/stagger.directive';
         @for (area of areas; track area.key) {
           <div class="flex flex-col-reverse bg-canvas p-5">
             <dt class="mono mt-2 text-[11px] uppercase text-muted-soft">{{ area.label }}</dt>
-            <dd class="screamer text-5xl">{{ area.count }}</dd>
+            <dd class="screamer text-5xl" [appCountUp]="area.count">{{ area.count }}</dd>
           </div>
         }
       </dl>
 
       <ol appStagger [staggerGap]="45" [staggerMax]="500" class="border-b border-line">
         @for (cert of visible(); track cert.name) {
-          <li class="border-t border-line">
+          <li class="rule-draw">
             @if (cert.url) {
               <a
                 [href]="assetUrl(cert.url)"
