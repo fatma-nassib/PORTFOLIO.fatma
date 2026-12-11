@@ -187,7 +187,7 @@ import { Skills } from './sections/skills';
 
     <main id="main" class="bg-canvas text-fg md:pl-[224px]">
       <app-hero (cvRequested)="onCvRequested()" />
-      <app-about appReveal />
+      <app-about appReveal (jump)="scrollTo($event.id, $event.event)" />
       <app-skills appReveal />
       <app-experience appReveal />
       <app-projects appReveal />
